@@ -11,7 +11,6 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-/** Comentários nas receitas próprias e nas compartilhadas com o usuário. */
 @Controller
 public class ComentarioController {
     private final ComentarioService comentarios;

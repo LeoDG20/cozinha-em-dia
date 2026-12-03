@@ -3,7 +3,6 @@ package br.com.cozinhaemdia.model;
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
 
-/** Comentário de um usuário em uma receita própria ou compartilhada com ele. */
 @Entity
 @Table(name = "comentarios")
 public class Comentario {

@@ -18,10 +18,8 @@ import java.util.Optional;
  */
 @Service
 public class AmizadeService {
-    /** Amigo com o identificador da amizade, necessário para desfazê-la. */
     public record Amigo(Long amizadeId, Usuario usuario) {}
 
-    /** Situação entre o usuário e outra pessoa, usada na página de convite. */
     public enum Relacao { PROPRIO, AMIGOS, PEDIDO_ENVIADO, PEDIDO_RECEBIDO, NENHUMA }
 
     private final AmizadeRepository amizades;
@@ -54,7 +52,6 @@ public class AmizadeService {
         return amizades.save(new Amizade(eu, outro));
     }
 
-    /** Aceita um pedido recebido. */
     @Transactional
     public Amizade aceitar(Long amizadeId, Long usuarioId) {
         Amizade a = amizades.findById(amizadeId).orElse(null);
@@ -64,7 +61,6 @@ public class AmizadeService {
         return amizades.save(a);
     }
 
-    /** Recusa um pedido recebido ou cancela um pedido enviado. Só vale para pedidos ainda pendentes. */
     @Transactional
     public void recusarOuCancelar(Long amizadeId, Long usuarioId) {
         Amizade a = amizades.findById(amizadeId).orElse(null);

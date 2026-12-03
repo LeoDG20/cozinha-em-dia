@@ -12,7 +12,6 @@ import java.util.Base64;
 import java.util.Optional;
 import java.util.regex.Pattern;
 
-/** Contas de usuário: consulta e cadastro, com a validação dos dados informados. */
 @Service
 public class UsuarioService {
     /** Limites iguais aos das colunas nome e email da tabela usuarios. */
@@ -31,7 +30,6 @@ public class UsuarioService {
         this.usuarios = usuarios; this.encoder = encoder;
     }
 
-    /** Usuário pelo identificador; falha se ele não existir. */
     @Transactional(readOnly = true)
     public Usuario buscar(Long id) {
         return usuarios.findById(id).orElseThrow(() -> new IllegalStateException("Usuário não encontrado: " + id));
@@ -42,7 +40,6 @@ public class UsuarioService {
         return usuarios.findByEmailIgnoreCase(email.trim());
     }
 
-    /** Código do link de convite da pessoa; é criado na primeira consulta. */
     @Transactional
     public String codigoDeConvite(Long id) {
         Usuario usuario = buscar(id);
@@ -50,13 +47,11 @@ public class UsuarioService {
         return usuario.getCodigoConvite();
     }
 
-    /** Troca o código, o que invalida o link de convite anterior. */
     @Transactional
     public void renovarCodigoDeConvite(Long id) {
         buscar(id).setCodigoConvite(novoCodigo());
     }
 
-    /** Dono de um link de convite. */
     @Transactional(readOnly = true)
     public Optional<Usuario> donoDoConvite(String codigo) {
         return usuarios.findByCodigoConvite(codigo);
@@ -69,7 +64,6 @@ public class UsuarioService {
         return Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
     }
 
-    /** Valida os dados e cria a conta com a senha codificada em BCrypt. */
     @Transactional
     public Usuario cadastrar(String nome, String email, String senha, String confirmarSenha) {
         if (nome == null || nome.isBlank() || email == null || email.isBlank() || senha == null || senha.length() < TAMANHO_MINIMO_SENHA)

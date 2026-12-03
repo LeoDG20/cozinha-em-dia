@@ -7,14 +7,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
-/**
- * Equivalências entre português e inglês para o conteúdo conhecido do sistema: ingredientes comuns e receitas de
- * demonstração. O banco guarda sempre o português; o dicionário serve para exibir em inglês e para entender o que for
- * digitado em inglês. Textos escritos pelos usuários que não estão no dicionário aparecem como foram digitados.
- */
+/** Tradução do conteúdo conhecido. O banco guarda sempre o português. */
 public final class DicionarioConteudo {
     private static final Map<String, String> INGLES = new HashMap<>();
-    /** Nome de ingrediente em inglês (normalizado) para o nome em português. */
     private static final Map<String, String> PORTUGUES = new HashMap<>();
     private static final Map<String, String> INGREDIENTES = new LinkedHashMap<>();
 
@@ -22,12 +17,10 @@ public final class DicionarioConteudo {
 
     private DicionarioConteudo() {}
 
-    /** Tradução do texto exatamente como foi cadastrado; vazio quando não é conteúdo conhecido. */
     public static Optional<String> emIngles(String portugues) {
         return Optional.ofNullable(portugues == null ? null : INGLES.get(portugues.trim()));
     }
 
-    /** Ingrediente em português correspondente ao nome digitado em inglês (aceita plural simples). */
     public static Optional<String> ingredienteEmPortugues(String ingles) {
         String chave = CorretorIngredientes.normalizar(ingles);
         String achado = PORTUGUES.get(chave);
@@ -36,7 +29,6 @@ public final class DicionarioConteudo {
         return Optional.ofNullable(achado);
     }
 
-    /** Nomes de ingredientes em inglês. */
     public static List<String> ingredientesEmIngles() { return new ArrayList<>(INGREDIENTES.values()); }
 
     private static void carregar() {

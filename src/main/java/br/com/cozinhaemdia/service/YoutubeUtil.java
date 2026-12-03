@@ -17,7 +17,6 @@ public final class YoutubeUtil {
 
     private YoutubeUtil() {}
 
-    /** Identificador do vídeo, ou vazio se o texto não for um link válido do YouTube. */
     public static Optional<String> extrairId(String link) {
         if (link == null) return Optional.empty();
         String texto = link.trim();
@@ -29,7 +28,6 @@ public final class YoutubeUtil {
         return Optional.empty();
     }
 
-    /** Endereço do player incorporado, sem cookies de rastreamento. */
     public static String enderecoIncorporado(String id) {
         return "https://www.youtube-nocookie.com/embed/" + id;
     }

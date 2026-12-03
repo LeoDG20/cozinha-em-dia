@@ -19,7 +19,6 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 
-/** Telas de login e cadastro. A autenticação (POST /login) e o logout (POST /logout) são do Spring Security. */
 @Controller
 public class AuthController {
     private final UsuarioService usuarios;
@@ -43,7 +42,6 @@ public class AuthController {
         return "redirect:/";
     }
 
-    /** Após o cadastro, o usuário é autenticado automaticamente. */
     private void autenticar(Usuario usuario, HttpServletRequest request, HttpServletResponse response) {
         if (request.getSession(false) != null) request.changeSessionId();
         UsuarioAutenticado principal = new UsuarioAutenticado(usuario);

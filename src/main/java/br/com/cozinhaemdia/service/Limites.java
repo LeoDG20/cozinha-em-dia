@@ -12,7 +12,6 @@ public final class Limites {
 
     private Limites() {}
 
-    /** Recusa quantidades nulas, negativas, que não são números ("NaN", "Infinity") ou grandes demais. */
     static void quantidade(Double valor) {
         if (valor == null || !(valor > 0)) throw new NegocioException("erro.quantidade.positiva", "A quantidade deve ser maior que zero.");
         if (valor > QUANTIDADE_MAXIMA) throw new NegocioException("erro.quantidade.grande", "A quantidade informada é grande demais.");

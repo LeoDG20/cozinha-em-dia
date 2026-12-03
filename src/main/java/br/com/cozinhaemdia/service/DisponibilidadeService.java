@@ -23,7 +23,6 @@ public class DisponibilidadeService {
         return resultado;
     }
 
-    /** Compara uma única receita (própria ou compartilhada) com a despensa do usuário. */
     public AnaliseReceita analisarReceita(Receita receita, Long usuarioId) {
         return analisar(receita, estoqueDe(usuarioId));
     }

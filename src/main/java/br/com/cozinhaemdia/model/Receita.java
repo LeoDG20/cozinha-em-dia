@@ -70,7 +70,6 @@ public class Receita {
     public String getVideoArquivo() { return videoArquivo; }
     public void setVideoArquivo(String videoArquivo) { this.videoArquivo = videoArquivo; }
     @Transient public boolean isTemImagem() { return (imagemArquivo != null && !imagemArquivo.isBlank()) || (imagemUrl != null && !imagemUrl.isBlank()); }
-    /** Endereço da imagem de capa: arquivo enviado (servido em /midia) ou endereço externo informado. */
     @Transient public String getCapaUrl() {
         if (imagemArquivo != null && !imagemArquivo.isBlank()) return "/midia/" + imagemArquivo;
         return imagemUrl != null && !imagemUrl.isBlank() ? imagemUrl : null;

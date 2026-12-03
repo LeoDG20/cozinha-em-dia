@@ -2,7 +2,6 @@ package br.com.cozinhaemdia.model;
 
 import jakarta.persistence.*;
 
-/** Uma etapa do modo de preparo, com texto e, opcionalmente, uma foto. */
 @Entity
 @Table(name = "etapas_receita")
 public class EtapaReceita {

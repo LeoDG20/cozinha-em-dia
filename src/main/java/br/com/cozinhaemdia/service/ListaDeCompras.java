@@ -11,11 +11,9 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
-/** Monta a lista de mercado: o que falta nas receitas escolhidas, somado por ingrediente e unidade. */
 public final class ListaDeCompras {
     private ListaDeCompras() {}
 
-    /** Item da lista: o que comprar, quanto, e para quais receitas. */
     public record Compra(String nome, double quantidade, String unidade, List<String> receitas) {
         public String quantidadeTexto() { return ReceitaService.formatar(quantidade) + " " + unidade; }
         /** Valor enviado pelo formulário ao marcar o item como comprado: quantidade, unidade e nome. */

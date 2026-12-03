@@ -217,7 +217,6 @@ public class ReceitaController {
         }
     }
 
-    /** Cria uma versão adaptada (cópia completa com outro nome) para o usuário editar sem alterar a receita original. */
     @PostMapping("/receitas/{id}/adaptar")
     public String adaptar(@PathVariable Long id, @AuthenticationPrincipal UsuarioAutenticado auth,
                           @RequestParam(required = false) String nome, RedirectAttributes flash) {

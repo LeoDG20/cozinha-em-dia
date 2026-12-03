@@ -27,7 +27,6 @@ public class ComentarioService {
         this.comentarios = comentarios; this.compartilhamentos = compartilhamentos; this.usuarios = usuarios;
     }
 
-    /** Comentários da receita, do mais antigo ao mais novo; vazio se o usuário não pode ver a receita. */
     @Transactional(readOnly = true)
     public List<Comentario> listar(Long receitaId, Long usuarioId) {
         if (compartilhamentos.visivelPara(receitaId, usuarioId).isEmpty()) return List.of();
@@ -47,7 +46,6 @@ public class ComentarioService {
         return comentarios.save(new Comentario(receita, autor, limpo));
     }
 
-    /** Remove o comentário se o usuário for o autor ou o dono da receita; devolve se algo foi removido. */
     @Transactional
     public boolean excluir(Long comentarioId, Long receitaId, Long usuarioId) {
         Comentario c = comentarios.findById(comentarioId).orElse(null);

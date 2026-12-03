@@ -16,28 +16,16 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 
-/**
- * Corrige nomes de ingredientes digitados com erro (por exemplo, "farna" para "Farinha").
- *
- * <p>O vocabulário é formado pelos ingredientes já cadastrados no banco e por uma lista de
- * ingredientes comuns ({@code ingredientes-comuns.txt}). Cada palavra desconhecida é comparada
- * com as palavras do vocabulário pela distância de edição (inserções, remoções, substituições e
- * trocas de letras vizinhas). A correção só é aplicada quando existe uma única palavra mais
- * próxima, de modo que casos ambíguos permanecem como o usuário digitou.</p>
- */
+/** Corrige nomes de ingredientes. Em caso de dúvida, mantém o que foi digitado. */
 @Service
 @Transactional(readOnly = true)
 public class CorretorIngredientes {
-    /** Resultado da correção de um nome. {@code alterado} é verdadeiro só quando houve correção de erro de digitação. */
     public record Correcao(String original, String corrigido, boolean alterado) {}
 
-    /** Situação de um nome digitado: se já é conhecido, a correção automática provável e outras sugestões ordenadas por semelhança. */
     public record Verificacao(String original, boolean conhecido, String corrigido, boolean alterado, List<String> sugestoes) {}
 
-    /** Texto de ingredientes (uma linha por item) após a correção, com os avisos para o usuário. */
     public record TextoCorrigido(String texto, List<Aviso> avisos) {}
 
-    /** Correção automática feita em um nome de ingrediente, para informar o usuário no idioma dele. */
     public record Aviso(String original, String corrigido) {
         @Override public String toString() { return "\"" + original + "\" foi corrigido para \"" + corrigido + "\"."; }
     }
@@ -93,7 +81,6 @@ public class CorretorIngredientes {
         return new Correcao(original, corrigido, true);
     }
 
-    /** Corrige o primeiro campo de cada linha no formato {@code Nome | quantidade | unidade}. */
     public TextoCorrigido corrigirLinhas(String texto) {
         List<Aviso> avisos = new ArrayList<>();
         if (texto == null || texto.isBlank()) return new TextoCorrigido(texto == null ? "" : texto, avisos);
@@ -118,7 +105,6 @@ public class CorretorIngredientes {
         return new TextoCorrigido(String.join("\n", linhas), avisos);
     }
 
-    /** Todos os nomes conhecidos (cadastrados e comuns), em ordem alfabética. */
     public List<String> nomesConhecidos() {
         List<String> nomes = new ArrayList<>(mapaConhecidos().values());
         nomes.sort((a, b) -> normalizar(a).compareTo(normalizar(b)));
@@ -159,7 +145,6 @@ public class CorretorIngredientes {
         return new Verificacao(original, false, c.corrigido(), c.alterado(), alternativas.subList(0, Math.min(4, alternativas.size())));
     }
 
-    /** Verificação com a interface em inglês: as sugestões são nomes em inglês. */
     private Verificacao verificarEmIngles(String original) {
         List<String> ingles = DicionarioConteudo.ingredientesEmIngles();
         boolean conhecido = DicionarioConteudo.ingredienteEmPortugues(original).isPresent() || mapaConhecidos().containsKey(normalizar(original));
@@ -171,7 +156,6 @@ public class CorretorIngredientes {
         return new Verificacao(original, false, unico.orElse(original), unico.isPresent(), alternativas.subList(0, Math.min(4, alternativas.size())));
     }
 
-    /** O único ingrediente em inglês a um erro de digitação do texto; vazio quando não há ou há mais de um. */
     private static Optional<String> unicoParecidoEmIngles(String chave) {
         if (chave.length() <= 3) return Optional.empty();
         List<String> proximos = DicionarioConteudo.ingredientesEmIngles().stream()
@@ -179,7 +163,6 @@ public class CorretorIngredientes {
         return proximos.size() == 1 ? Optional.of(proximos.get(0)) : Optional.empty();
     }
 
-    /** Entre os textos candidatos, os que mais se parecem com o termo digitado (por escrita e som), do mais ao menos parecido. */
     public static List<String> maisParecidos(String termo, List<String> nomes, int maximo) {
         if (normalizar(termo).isEmpty()) return List.of();
         record Pontuado(String nome, double nota) {}
@@ -194,11 +177,7 @@ public class CorretorIngredientes {
         return saida;
     }
 
-    /**
-     * Nota de 0 a 1 para a semelhança entre o termo digitado e um nome (ambos normalizados). Cada palavra digitada é
-     * comparada com as palavras do nome por três critérios: escrita (distância de edição), som (chave fonética do
-     * português) e trechos de três letras em comum; vale o melhor critério, e a nota final é a média das palavras.
-     */
+    /** Nota de 0 a 1: compara cada palavra pela escrita, pelo som e por trechos em comum. */
     static double semelhanca(String termo, String nome) {
         String[] digitadas = normalizar(termo).split(" "), palavrasNome = normalizar(nome).split(" ");
         String[] sonsDigitados = paraSom(termo).split(" "), sonsNome = paraSom(nome).split(" ");
@@ -249,10 +228,7 @@ public class CorretorIngredientes {
         return conjunto;
     }
 
-    /**
-     * Chave aproximada da pronúncia de uma palavra normalizada em português: agrupa grafias que soam parecido
-     * (ch/x, ss/c/ç/s/z, g/j antes de e e i, qu/k, h mudo, m/n finais, letras dobradas).
-     */
+    /** Aproxima grafias que soam parecido em português. */
     static String chaveFonetica(String palavra) {
         String s = palavra;
         s = s.replace("ph", "f").replace("th", "t").replace("ck", "k").replace("sh", "x").replace("ch", "x");
@@ -288,7 +264,6 @@ public class CorretorIngredientes {
         return true;
     }
 
-    /** Minúsculas, sem acentos e sem espaços repetidos. */
     public static String normalizar(String texto) {
         if (texto == null) return "";
         String semAcento = Normalizer.normalize(texto, Normalizer.Form.NFD).replaceAll("\\p{M}+", "");
@@ -312,17 +287,13 @@ public class CorretorIngredientes {
         return d[n][m];
     }
 
-    /** Quantidade de erros tolerada conforme o tamanho da palavra. */
     static int limite(int tamanho) {
         if (tamanho <= 3) return 0;
         if (tamanho <= 4) return 1;
         return 2;
     }
 
-    /**
-     * Palavra do vocabulário mais próxima da digitada. Em caso de empate na distância, vence a palavra que
-     * aparece em mais ingredientes (por exemplo, "farinha" sobre "farofa"); se o empate persistir, não corrige.
-     */
+    /** No empate vence a palavra usada em mais ingredientes; persistindo, não corrige. */
     private static String palavraMaisProxima(String palavra, Map<String, Integer> pesos) {
         int limite = limite(palavra.length());
         int melhorDistancia = Integer.MAX_VALUE;
@@ -340,7 +311,6 @@ public class CorretorIngredientes {
         return populares.size() == 1 ? populares.get(0) : null;
     }
 
-    /** Nome normalizado para a grafia canônica; os ingredientes cadastrados têm prioridade sobre a lista comum. */
     private Map<String, String> mapaConhecidos() {
         Map<String, String> mapa = new LinkedHashMap<>();
         for (Ingrediente ing : ingredientes.findAll()) mapa.putIfAbsent(normalizar(ing.getNome()), ing.getNome());
@@ -348,7 +318,6 @@ public class CorretorIngredientes {
         return mapa;
     }
 
-    /** Palavra normalizada para a palavra com acento, a partir dos nomes conhecidos. */
     private static Map<String, String> mapaPalavras(Iterable<String> nomes, Map<String, Integer> pesos) {
         Map<String, String> palavras = new LinkedHashMap<>();
         for (String nome : nomes) {

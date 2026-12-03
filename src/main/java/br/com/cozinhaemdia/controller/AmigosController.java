@@ -20,7 +20,6 @@ import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import java.util.Optional;
 
-/** Amigos: enviar pedidos, aceitar ou recusar, desfazer amizades e convidar por link. */
 @Controller
 public class AmigosController {
     private final AmizadeService amizades;

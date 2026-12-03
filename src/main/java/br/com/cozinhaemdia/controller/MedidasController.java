@@ -17,7 +17,6 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 
-/** Conversor de medidas: massa, volume e medidas caseiras (xícara e colheres), com densidade de ingredientes comuns. */
 @Controller
 public class MedidasController {
     private static final List<String> REFERENCIA = List.of("Farinha de trigo", "Açúcar", "Açúcar mascavo", "Arroz", "Aveia",

@@ -15,13 +15,11 @@ import java.util.Set;
 /** Material de apoio de uma receita: imagem de capa, vídeos (YouTube ou arquivo próprio) e etapas com foto. */
 @Service
 public class PreparoService {
-    /** Dados do envio de mídia feito no formulário da receita. */
     public record Midia(MultipartFile imagem, String imagemUrl, boolean removerImagem,
                         String videoUrl, MultipartFile video, boolean removerVideo) {
         public static Midia vazia() { return new Midia(null, null, false, null, null, false); }
     }
 
-    /** Uma linha de etapa do formulário: texto, nova foto enviada e foto já existente a manter. */
     public record Etapa(String texto, MultipartFile foto, String fotoAtual) {}
 
     private final ArmazenamentoArquivos arquivos;
@@ -29,7 +27,6 @@ public class PreparoService {
     @Autowired
     public PreparoService(ArmazenamentoArquivos arquivos) { this.arquivos = arquivos; }
 
-    /** Texto numerado do modo de preparo, a partir das etapas não vazias. */
     public static String montarModoPreparo(List<Etapa> etapas) {
         StringBuilder texto = new StringBuilder();
         int numero = 0;
@@ -42,7 +39,6 @@ public class PreparoService {
         return texto.toString();
     }
 
-    /** Separa um modo de preparo em texto corrido nas linhas das etapas, removendo a numeração inicial. */
     public static List<String> dividirModoPreparo(String modoPreparo) {
         List<String> etapas = new ArrayList<>();
         if (modoPreparo == null) return etapas;
@@ -64,7 +60,6 @@ public class PreparoService {
         for (Etapa etapa : etapas) arquivos.validarImagem(etapa.foto());
     }
 
-    /** Aplica imagem, vídeos e etapas à receita, apagando os arquivos que deixaram de ser usados. */
     @Transactional
     public void aplicar(Receita receita, Midia midia, List<Etapa> etapas) {
         validar(midia, etapas);
@@ -73,7 +68,6 @@ public class PreparoService {
         aplicarEtapas(receita, etapas);
     }
 
-    /** Apaga do disco todos os arquivos da receita (usado ao excluí-la). */
     public void removerArquivos(Receita receita) {
         arquivos.remover(receita.getImagemArquivo());
         arquivos.remover(receita.getVideoArquivo());

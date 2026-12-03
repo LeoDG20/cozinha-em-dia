@@ -16,11 +16,9 @@ import java.util.List;
  */
 @Service
 public class RegistroReceitaService {
-    /** Campos de texto do formulário. Os ingredientes chegam em linhas separadas, como no formulário. */
     public record Dados(String nome, String descricao, Integer tempoPreparoMin, Integer porcoes,
                         List<String> ingredienteNomes, List<String> ingredienteQuantidades, List<String> ingredienteUnidades) {}
 
-    /** Receita gravada e avisos sobre correções automáticas feitas nos ingredientes. */
     public record Resultado(Receita receita, List<CorretorIngredientes.Aviso> avisos) {}
 
     private final ReceitaService receitas;
@@ -52,7 +50,6 @@ public class RegistroReceitaService {
         return new Resultado(salva, ingredientes.avisos());
     }
 
-    /** Remove a receita e, em seguida, os arquivos de mídia que pertenciam a ela. */
     @Transactional
     public void excluir(Receita receita) {
         receitas.excluir(receita);

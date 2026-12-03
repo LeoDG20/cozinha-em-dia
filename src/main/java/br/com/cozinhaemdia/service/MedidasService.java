@@ -31,7 +31,6 @@ public class MedidasService {
     @Autowired
     public MedidasService(CorretorIngredientes corretor) { this.corretor = corretor; }
 
-    /** Nome do ingrediente como o sistema o conhece (corrige erros de digitação e aceita inglês). */
     public String ingredienteConhecido(String nome) {
         return nome == null || nome.isBlank() ? "" : corretor.corrigir(nome).corrigido();
     }
@@ -53,7 +52,6 @@ public class MedidasService {
 
     private static final int FRASE_MAXIMA = 200;
 
-    /** Interpreta frases como "2 xícaras de farinha em gramas" ou "1 cup of milk to ml". */
     public Optional<Pedido> interpretar(String frase) {
         if (frase == null || frase.length() > FRASE_MAXIMA) return Optional.empty();
         String texto = preparar(frase);

@@ -7,21 +7,12 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 
-/**
- * Conversão entre unidades de medida.
- *
- * <p>Massa tem base em gramas e volume tem base em mililitros. As medidas caseiras entram como volume:
- * xícara = 240 ml, colher (de sopa) = 15 ml e colher de chá = 5 ml. Para passar de massa para volume (por exemplo,
- * "2 xícaras de farinha" para gramas) é preciso conhecer o ingrediente, porque cada um tem uma densidade diferente;
- * os valores da tabela são aproximados e vêm de equivalências usadas em livros de receitas.
- * "Unidade" e "dente" não têm equivalência fixa e só são comparáveis com elas mesmas.</p>
- */
+/** Massa tem base em gramas e volume em mililitros; passar de um para o outro exige a densidade do ingrediente. */
 public final class ConversorUnidades {
     private enum Grandeza { MASSA, VOLUME }
 
     private record Unidade(String simbolo, Grandeza grandeza, double fatorParaBase) {}
 
-    /** Unidades oferecidas no conversor e nos formulários, na ordem de exibição. */
     public static final List<String> UNIDADES_CONVERSIVEIS = List.of("g", "kg", "ml", "l", "xícara", "colher", "colher de chá");
 
     private static final Map<String, Unidade> UNIDADES = Map.ofEntries(
@@ -105,7 +96,6 @@ public final class ConversorUnidades {
 
     private ConversorUnidades() {}
 
-    /** Devolve o símbolo padronizado da unidade, em minúsculas e sem sinônimos. */
     public static String normalizar(String unidade) {
         if (unidade == null) return "";
         String chave = unidade.trim().toLowerCase(Locale.ROOT).replaceAll("\\s+", " ").replace(".", "");
@@ -133,7 +123,6 @@ public final class ConversorUnidades {
         return UNIDADES.containsKey(unidade) || unidade.equals("unidade") || unidade.equals("dente");
     }
 
-    /** Converte o valor de uma unidade para outra da mesma grandeza; vazio quando as unidades são incompatíveis. */
     public static Optional<Double> converter(double valor, String origem, String destino) {
         String de = normalizar(origem);
         String para = normalizar(destino);
@@ -162,7 +151,6 @@ public final class ConversorUnidades {
         return Optional.of(convertido / b.fatorParaBase());
     }
 
-    /** Gramas por mililitro do ingrediente, quando conhecido. */
     public static Optional<Double> densidade(String ingrediente) {
         if (ingrediente == null || ingrediente.isBlank()) return Optional.empty();
         String nome = Normalizer.normalize(ingrediente, Normalizer.Form.NFD).replaceAll("\\p{M}", "").toLowerCase(Locale.ROOT).trim();

@@ -9,7 +9,6 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
-/** Respostas em JSON usadas pelos formulários para sugerir e corrigir nomes de ingredientes enquanto o usuário digita. */
 @RestController
 @RequestMapping("/api/ingredientes")
 public class IngredienteApiController {
@@ -23,7 +22,6 @@ public class IngredienteApiController {
         return corretor.corrigir(nome);
     }
 
-    /** Indica se o nome é conhecido e, se não for, quais nomes parecidos podem ser o que a pessoa quis digitar. */
     @GetMapping("/verificar")
     public CorretorIngredientes.Verificacao verificar(@RequestParam(defaultValue = "") String nome) {
         return corretor.verificar(nome);

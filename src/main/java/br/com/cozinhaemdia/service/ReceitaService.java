@@ -21,7 +21,6 @@ public class ReceitaService {
     public List<Receita> listar(Long usuarioId) { return receitas.findAllByUsuarioIdOrderByNomeAsc(usuarioId); }
     public long contar(Long usuarioId) { return receitas.countByUsuarioId(usuarioId); }
 
-    /** Em quantas receitas do usuário cada ingrediente aparece (chave: identificador do ingrediente). */
     public Map<Long, Long> usoPorIngrediente(Long usuarioId) {
         Map<Long, Long> uso = new HashMap<>();
         for (Object[] linha : receitaIngredientes.contarUsoPorIngrediente(usuarioId)) uso.put((Long) linha[0], ((Number) linha[1]).longValue());
@@ -134,7 +133,6 @@ public class ReceitaService {
         return "en".equals(idiomaAtual().getLanguage()) ? texto : texto.replace('.', ',');
     }
 
-    /** Quantidade no formato aceito por campos numéricos (ponto decimal, até quatro casas). */
     public static String paraCampo(Double valor) {
         if (valor == null || !Double.isFinite(valor)) return "";
         return java.math.BigDecimal.valueOf(valor).setScale(4, java.math.RoundingMode.HALF_UP).stripTrailingZeros().toPlainString();

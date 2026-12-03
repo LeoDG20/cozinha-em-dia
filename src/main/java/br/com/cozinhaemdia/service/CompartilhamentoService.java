@@ -15,7 +15,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
-/** Compartilhamento de receitas entre amigos: envio, consulta pelo destinatário e cópia para a conta dele. */
 @Service
 public class CompartilhamentoService {
     private final CompartilhamentoRepository compartilhamentos;
@@ -31,7 +30,6 @@ public class CompartilhamentoService {
         this.usuarios = usuarios; this.copias = copias; this.amizades = amizades;
     }
 
-    /** Compartilha a receita com um amigo (identificado pelo e-mail). Só o dono pode compartilhar e só com amigos. */
     @Transactional
     public Compartilhamento compartilhar(Receita receita, Usuario origem, String email, String mensagem) {
         if (!receita.getUsuario().getId().equals(origem.getId())) throw new NegocioException("erro.compartilhar.so-proprias", "Você só pode compartilhar as suas próprias receitas.");
@@ -48,12 +46,10 @@ public class CompartilhamentoService {
         return compartilhamentos.save(new Compartilhamento(receita, destino, nota.isEmpty() ? null : nota));
     }
 
-    /** Resultado do envio para vários amigos: quem recebeu e o motivo de cada recusa. */
     public record Envio(List<String> nomes, List<IllegalArgumentException> erros) {
         public boolean vazio() { return nomes.isEmpty() && erros.isEmpty(); }
     }
 
-    /** Compartilha com os amigos marcados (identificadores) e, opcionalmente, com um e-mail informado. */
     @Transactional
     public Envio compartilharComVarios(Receita receita, Usuario origem, List<Long> amigos, String email, String mensagem) {
         List<String> emails = new java.util.ArrayList<>();
@@ -82,7 +78,6 @@ public class CompartilhamentoService {
         return compartilhamentos.findAllByReceitaIdOrderByCriadoEmDesc(receitaId);
     }
 
-    /** Nomes das pessoas com quem o usuário compartilhou cada uma de suas receitas, indexados pelo id da receita. */
     @Transactional(readOnly = true)
     public Map<Long, List<String>> nomesDosDestinatarios(Long donoId) {
         Map<Long, List<String>> mapa = new LinkedHashMap<>();
@@ -96,7 +91,6 @@ public class CompartilhamentoService {
         return compartilhamentos.countByDestinoIdAndCopiadaFalse(usuarioId);
     }
 
-    /** A receita, se pertencer ao usuário ou tiver sido compartilhada com ele. */
     @Transactional(readOnly = true)
     public Optional<Receita> visivelPara(Long receitaId, Long usuarioId) {
         Optional<Receita> propria = receitas.findByIdAndUsuarioId(receitaId, usuarioId);
@@ -105,7 +99,6 @@ public class CompartilhamentoService {
         return Optional.empty();
     }
 
-    /** Desfaz um compartilhamento; pode ser feito pelo destinatário (dispensar) ou pelo dono da receita (revogar). */
     @Transactional
     public boolean remover(Long compartilhamentoId, Long usuarioId) {
         Compartilhamento c = compartilhamentos.findById(compartilhamentoId).orElse(null);
@@ -117,7 +110,6 @@ public class CompartilhamentoService {
         return true;
     }
 
-    /** Salva, na conta do destinatário, uma cópia independente da receita compartilhada (ingredientes, etapas e arquivos). */
     @Transactional
     public Receita salvarCopia(Long receitaId, Usuario destinatario) {
         Compartilhamento c = compartilhamentos.findByReceitaIdAndDestinoId(receitaId, destinatario.getId())

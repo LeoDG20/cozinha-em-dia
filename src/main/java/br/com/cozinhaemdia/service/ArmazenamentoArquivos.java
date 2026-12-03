@@ -19,13 +19,7 @@ import java.util.Optional;
 import java.util.UUID;
 import java.util.regex.Pattern;
 
-/**
- * Guarda imagens e vídeos enviados pelos usuários em uma pasta do disco ({@code app.uploads.dir}).
- *
- * <p>O tipo do arquivo é identificado pelos primeiros bytes (e não pelo nome ou pelo tipo informado
- * pelo navegador), o nome gravado é sempre um UUID gerado pelo sistema e os acessos validam esse formato,
- * o que impede o envio de arquivos executáveis e a leitura de caminhos fora da pasta.</p>
- */
+/** O tipo vem dos primeiros bytes e o nome gravado é um UUID, o que barra executáveis e caminhos fora da pasta. */
 @Service
 public class ArmazenamentoArquivos {
     public static final long TAMANHO_MAXIMO_IMAGEM = 5L * 1024 * 1024;
@@ -65,13 +59,11 @@ public class ArmazenamentoArquivos {
             throw new NegocioException("erro.arquivo.video.formato", "Envie um vídeo nos formatos MP4 ou WebM.");
     }
 
-    /** Valida e grava a imagem; devolve o nome do arquivo gravado. */
     public String salvarImagem(MultipartFile arquivo) {
         validarImagem(arquivo);
         return gravar(arquivo);
     }
 
-    /** Valida e grava o vídeo; devolve o nome do arquivo gravado. */
     public String salvarVideo(MultipartFile arquivo) {
         validarVideo(arquivo);
         return gravar(arquivo);
@@ -95,7 +87,6 @@ public class ArmazenamentoArquivos {
         return MediaType.APPLICATION_OCTET_STREAM;
     }
 
-    /** Duplica um arquivo já gravado (usado ao copiar uma receita compartilhada); devolve o novo nome. */
     public String copiar(String nome) {
         Resource origem = carregar(nome).orElse(null);
         if (origem == null) return null;
@@ -109,7 +100,6 @@ public class ArmazenamentoArquivos {
         return novoNome;
     }
 
-    /** Apaga o arquivo, se existir; nomes inválidos ou nulos são ignorados. */
     public void remover(String nome) {
         if (!nomeValido(nome)) return;
         try {
@@ -119,7 +109,6 @@ public class ArmazenamentoArquivos {
         }
     }
 
-    /** Extensão identificada pelos primeiros bytes, ou {@code null} se o formato não for aceito. */
     static String detectarExtensao(byte[] b) {
         if (b.length >= 3 && (b[0] & 0xFF) == 0xFF && (b[1] & 0xFF) == 0xD8 && (b[2] & 0xFF) == 0xFF) return "jpg";
         if (b.length >= 8 && (b[0] & 0xFF) == 0x89 && b[1] == 'P' && b[2] == 'N' && b[3] == 'G') return "png";

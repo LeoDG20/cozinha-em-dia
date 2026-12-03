@@ -195,6 +195,16 @@ A autenticação é feita com Spring Security e Thymeleaf.
 - As senhas utilizam `BCryptPasswordEncoder`.
 - Os formulários Thymeleaf que usam `th:action` recebem o token CSRF automaticamente. Requisições `POST` sem o token são rejeitadas com o código 403.
 
+## Testes automatizados
+
+Cobrem as regras principais: conversão de unidades, despensa, disponibilidade das receitas, cadastro de receitas e de usuários. Não dependem de banco de dados.
+
+```powershell
+.\mvnw.cmd test
+```
+
+No Linux e no macOS, use `./mvnw test`.
+
 ## Documentação
 
 A modelagem de dados está em [`docs/MODELAGEM.md`](docs/MODELAGEM.md), com entidades, cardinalidades, regras principais e o diagrama entidade-relacionamento. As rotas estão descritas em [`docs/ROTAS_HTTP.md`](docs/ROTAS_HTTP.md).
@@ -235,6 +245,7 @@ src/main/resources/
   conteudo-en.tsv, vocabulario-*.txt             tradução do conteúdo conhecido e vocabulário da revisão
   application.properties
 database/       scripts SQL de referência
+src/test/java/  testes das regras principais
 mvnw, mvnw.cmd, .mvn/   Maven Wrapper
 CozinhaEmDia.exe, executar.bat   preparam o ambiente (JDK e PostgreSQL) e iniciam a aplicação
 scripts/        script de preparação (PowerShell) e código do lançador
@@ -269,4 +280,4 @@ As páginas de cada arquivo no Wikimedia Commons trazem o texto completo da lice
 
 - O escopo não inclui geração de receitas por inteligência artificial, integração com supermercados, informações nutricionais, controle de validade, avaliações ou serviços externos.
 - A interface é um protótipo funcional e não uma versão de produção.
-- Uma versão de produção exigiria validações adicionais, testes automatizados, tratamento mais completo de erros, densidades de ingredientes mais precisas e o uso de migrações de banco (por exemplo, Flyway) no lugar de `ddl-auto=update`.
+- Uma versão de produção exigiria validações adicionais, mais testes automatizados, tratamento mais completo de erros, densidades de ingredientes mais precisas e o uso de migrações de banco (por exemplo, Flyway) no lugar de `ddl-auto=update`.

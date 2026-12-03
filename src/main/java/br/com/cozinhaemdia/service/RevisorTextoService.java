@@ -20,18 +20,9 @@ import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-/**
- * Revisão de textos livres (nome, descrição, etapas e comentários): aponta palavras que parecem erradas e sugere a
- * grafia correta. Não usa serviço externo. O vocabulário reúne as listas {@code vocabulario-*.txt}, o dicionário de
- * conteúdo e os textos da própria interface.
- *
- * <p>Para não incomodar com falsos positivos, só há sugestão quando a palavra difere de uma conhecida apenas nos
- * acentos, por um erro de digitação ou na grafia de um mesmo som; diferenças só na última letra (flexões como
- * "cozinha" e "cozinho") são ignoradas.</p>
- */
+/** Revisão local, sem serviço externo. Só sugere quando há pouca chance de falso positivo. */
 @Service
 public class RevisorTextoService {
-    /** Palavra suspeita, como foi escrita, e as grafias sugeridas. */
     public record Sugestao(String palavra, List<String> sugestoes) {}
 
     private static final Pattern PALAVRA = Pattern.compile("(?<![\\p{L}\\p{N}@./_-])\\p{L}{4,}(?![\\p{L}\\p{N}@/_]|\\.\\p{L})");
@@ -42,7 +33,6 @@ public class RevisorTextoService {
     private final Vocabulario portugues = montar("/vocabulario-pt.txt", "/messages.properties", 0, "/ingredientes-comuns.txt");
     private final Vocabulario ingles = montar("/vocabulario-en.txt", "/messages_en.properties", 1, null);
 
-    /** Sugestões para as palavras do texto, no idioma da requisição. */
     public List<Sugestao> revisar(String texto) {
         if (texto == null || texto.isBlank()) return List.of();
         Vocabulario v = TradutorConteudo.emIngles() ? ingles : portugues;
@@ -123,7 +113,6 @@ public class RevisorTextoService {
         while (m.find()) frequencia.merge(m.group().toLowerCase(Locale.ROOT), 1, Integer::sum);
     }
 
-    /** Conteúdo de um arquivo de texto distribuído com a aplicação. */
     static String ler(String recurso) {
         try (InputStream in = RevisorTextoService.class.getResourceAsStream(recurso)) {
             return new String(in.readAllBytes(), StandardCharsets.UTF_8);

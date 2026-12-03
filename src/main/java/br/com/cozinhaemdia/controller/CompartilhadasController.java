@@ -13,7 +13,6 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-/** Receitas que outros usuários compartilharam com a pessoa autenticada. */
 @Controller
 public class CompartilhadasController {
     private final CompartilhamentoService compartilhamentos;
@@ -28,7 +27,6 @@ public class CompartilhadasController {
         return "compartilhadas";
     }
 
-    /** Desfaz um compartilhamento: o destinatário dispensa a receita ou o dono deixa de compartilhá-la. */
     @PostMapping("/compartilhamentos/{id}/remover")
     public String remover(@PathVariable Long id, @AuthenticationPrincipal UsuarioAutenticado auth,
                           @RequestParam(required = false) Long receita, RedirectAttributes flash) {

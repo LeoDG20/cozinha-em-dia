@@ -30,6 +30,5 @@ public class Amizade {
     public void setAceita(boolean aceita) { this.aceita = aceita; }
     public LocalDateTime getCriadoEm() { return criadoEm; }
 
-    /** A outra pessoa da amizade, do ponto de vista do usuário informado. */
     public Usuario outro(Long usuarioId) { return solicitante.getId().equals(usuarioId) ? destinatario : solicitante; }
 }

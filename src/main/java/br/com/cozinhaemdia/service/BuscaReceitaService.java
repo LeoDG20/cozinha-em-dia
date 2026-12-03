@@ -12,14 +12,11 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Consulta das receitas do usuário: busca tolerante a erros de digitação, filtro por situação e passos do preparo. */
 @Service
 @Transactional(readOnly = true)
 public class BuscaReceitaService {
-    /** Receitas que atendem à consulta, total cadastrado e, quando nada é encontrado, grafias prováveis. */
     public record Resultado(List<AnaliseReceita> receitas, int total, List<String> sugestoes) {}
 
-    /** Etapa exibida na página da receita. */
     public record Passo(int ordem, String texto, String foto) {}
 
     private final DisponibilidadeService disponibilidade;
@@ -74,7 +71,6 @@ public class BuscaReceitaService {
         return TradutorConteudo.emIngles() ? DicionarioConteudo.emIngles(texto).orElse(texto) : texto;
     }
 
-    /** Nomes de receitas e de ingredientes parecidos com o termo que não trouxe resultado. */
     private List<String> sugestoes(String consulta, List<AnaliseReceita> todas) {
         List<String> candidatos = new ArrayList<>();
         for (AnaliseReceita a : todas) candidatos.add(noIdioma(a.getReceita().getNome()));

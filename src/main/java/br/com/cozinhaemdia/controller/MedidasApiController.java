@@ -16,13 +16,10 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 
-/** Conversão em tempo real, em JSON, usada pela página de medidas enquanto a pessoa digita. */
 @RestController
 public class MedidasApiController {
-    /** Uma equivalência pronta para exibir, no idioma da requisição. */
     public record Linha(String unidade, String rotulo, String quantidade, boolean destaque) {}
 
-    /** Resposta: o que foi entendido e as equivalências; quando não entende, traz só a explicação. */
     public record Resposta(boolean ok, String entendido, String aviso, List<Linha> linhas) {}
 
     private final MedidasService medidas;

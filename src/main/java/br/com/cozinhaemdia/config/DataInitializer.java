@@ -5,7 +5,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.stereotype.Component;
 
-/** Dispara a carga dos dados de demonstração quando a aplicação inicia. */
 @Component
 public class DataInitializer implements CommandLineRunner {
     private final CargaDemonstracaoService carga;

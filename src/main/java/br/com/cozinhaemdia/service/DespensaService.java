@@ -34,7 +34,6 @@ public class DespensaService {
             despensa.save(existente);
         }
     }
-    /** Itens somados à despensa ao voltar do mercado e os nomes dos que não puderam ser somados. */
     public record Compra(int adicionados, List<String> falhas) {}
 
     /** Soma os itens comprados; cada um chega no formato "quantidade|unidade|nome" e uma falha não impede os demais. */
