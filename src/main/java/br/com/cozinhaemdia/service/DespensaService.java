@@ -8,6 +8,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 
 @Service
+@Transactional(readOnly = true)
 public class DespensaService {
     private final DespensaRepository despensa;
     private final IngredienteRepository ingredientes;
@@ -31,6 +32,27 @@ public class DespensaService {
             despensa.save(existente);
         }
     }
+    /** Itens somados à despensa ao voltar do mercado e os nomes dos que não puderam ser somados. */
+    public record Compra(int adicionados, List<String> falhas) {}
+
+    /** Soma os itens comprados; cada um chega no formato "quantidade|unidade|nome" e uma falha não impede os demais. */
+    @Transactional
+    public Compra comprar(Usuario usuario, List<String> itens) {
+        int adicionados = 0;
+        List<String> falhas = new java.util.ArrayList<>();
+        for (String valor : itens) {
+            String[] partes = valor.split("\\|", 3);
+            try {
+                if (partes.length < 3) throw new IllegalArgumentException("Item inválido.");
+                adicionar(usuario, partes[2], Double.valueOf(partes[0]), partes[1]);
+                adicionados++;
+            } catch (IllegalArgumentException ex) {
+                falhas.add(partes.length == 3 ? partes[2] : valor);
+            }
+        }
+        return new Compra(adicionados, falhas);
+    }
+
     @Transactional
     public void atualizar(Long itemId, Long usuarioId, Double quantidade, String unidade) {
         if (quantidade == null || quantidade <= 0) throw new NegocioException("erro.quantidade.positiva", "A quantidade deve ser maior que zero.");

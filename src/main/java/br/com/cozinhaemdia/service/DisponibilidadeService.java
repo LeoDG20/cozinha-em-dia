@@ -1,5 +1,6 @@
 package br.com.cozinhaemdia.service;
 
+import org.springframework.transaction.annotation.Transactional;
 import br.com.cozinhaemdia.model.*;
 import br.com.cozinhaemdia.repository.DespensaRepository;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -7,6 +8,7 @@ import org.springframework.stereotype.Service;
 import java.util.*;
 
 @Service
+@Transactional(readOnly = true)
 public class DisponibilidadeService {
     private final ReceitaService receitaService;
     private final DespensaRepository despensaRepository;

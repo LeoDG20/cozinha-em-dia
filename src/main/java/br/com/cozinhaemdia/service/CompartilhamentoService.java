@@ -48,6 +48,26 @@ public class CompartilhamentoService {
         return compartilhamentos.save(new Compartilhamento(receita, destino, nota.isEmpty() ? null : nota));
     }
 
+    /** Resultado do envio para vários amigos: quem recebeu e o motivo de cada recusa. */
+    public record Envio(List<String> nomes, List<IllegalArgumentException> erros) {
+        public boolean vazio() { return nomes.isEmpty() && erros.isEmpty(); }
+    }
+
+    /** Compartilha com os amigos marcados (identificadores) e, opcionalmente, com um e-mail informado. */
+    @Transactional
+    public Envio compartilharComVarios(Receita receita, Usuario origem, List<Long> amigos, String email, String mensagem) {
+        List<String> emails = new java.util.ArrayList<>();
+        if (amigos != null) for (Long id : amigos) usuarios.findById(id).ifPresent(u -> emails.add(u.getEmail()));
+        if (email != null && !email.isBlank()) emails.add(email);
+        List<String> nomes = new java.util.ArrayList<>();
+        List<IllegalArgumentException> erros = new java.util.ArrayList<>();
+        for (String destino : emails) {
+            try { nomes.add(compartilhar(receita, origem, destino, mensagem).getDestino().getNome()); }
+            catch (IllegalArgumentException ex) { erros.add(ex); }
+        }
+        return new Envio(nomes, erros);
+    }
+
     @Transactional(readOnly = true)
     public List<Compartilhamento> recebidas(Long usuarioId) {
         return compartilhamentos.findAllByDestinoIdOrderByCriadoEmDesc(usuarioId);

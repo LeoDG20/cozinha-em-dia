@@ -1,7 +1,6 @@
 package br.com.cozinhaemdia.controller;
 
 import br.com.cozinhaemdia.config.Mensagens;
-import br.com.cozinhaemdia.model.Usuario;
 import br.com.cozinhaemdia.security.UsuarioAutenticado;
 import br.com.cozinhaemdia.service.DespensaService;
 import br.com.cozinhaemdia.service.DisponibilidadeService;
@@ -68,21 +67,9 @@ public class MercadoController {
             flash.addFlashAttribute("erro", mensagens.get("erro.mercado.nenhum-item"));
             return "redirect:/mercado";
         }
-        Usuario usuario = usuarios.buscar(auth.getId());
-        int adicionados = 0;
-        List<String> falhas = new ArrayList<>();
-        for (String valor : item) {
-            String[] partes = valor.split("\\|", 3);
-            try {
-                if (partes.length < 3) throw new IllegalArgumentException("Item inválido.");
-                despensa.adicionar(usuario, partes[2], Double.valueOf(partes[0]), partes[1]);
-                adicionados++;
-            } catch (IllegalArgumentException ex) {
-                falhas.add(partes.length == 3 ? partes[2] : valor);
-            }
-        }
-        if (adicionados > 0) flash.addFlashAttribute("sucesso", mensagens.get("msg.mercado.somado", adicionados));
-        if (!falhas.isEmpty()) flash.addFlashAttribute("erro", mensagens.get("erro.mercado.falhas", String.join(", ", falhas)));
+        DespensaService.Compra compra = despensa.comprar(usuarios.buscar(auth.getId()), item);
+        if (compra.adicionados() > 0) flash.addFlashAttribute("sucesso", mensagens.get("msg.mercado.somado", compra.adicionados()));
+        if (!compra.falhas().isEmpty()) flash.addFlashAttribute("erro", mensagens.get("erro.mercado.falhas", String.join(", ", compra.falhas())));
         return "redirect:/mercado";
     }
 }

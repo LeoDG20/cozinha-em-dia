@@ -9,6 +9,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.*;
 
 @Service
+@Transactional(readOnly = true)
 public class ReceitaService {
     private final ReceitaRepository receitas;
     private final ReceitaIngredienteRepository receitaIngredientes;

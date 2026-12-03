@@ -2,12 +2,12 @@ package br.com.cozinhaemdia.controller;
 
 import br.com.cozinhaemdia.config.Mensagens;
 import br.com.cozinhaemdia.model.Compartilhamento;
-import br.com.cozinhaemdia.model.EtapaReceita;
 import br.com.cozinhaemdia.model.Receita;
 import br.com.cozinhaemdia.model.ReceitaIngrediente;
 import br.com.cozinhaemdia.model.Usuario;
 import br.com.cozinhaemdia.security.UsuarioAutenticado;
 import br.com.cozinhaemdia.service.AmizadeService;
+import br.com.cozinhaemdia.service.BuscaReceitaService;
 import br.com.cozinhaemdia.service.ComentarioService;
 import br.com.cozinhaemdia.service.CompartilhamentoService;
 import br.com.cozinhaemdia.service.CopiaReceitaService;
@@ -48,8 +48,6 @@ public class ReceitaController {
     public record Formulario(String nome, String descricao, Integer tempo, Integer porcoes, String imagemUrl, String videoUrl) {}
     public record LinhaIngrediente(String nome, String quantidade, String unidade) {}
     public record LinhaEtapa(String texto, String foto) {}
-    /** Etapa exibida na página da receita. */
-    public record Passo(int ordem, String texto, String foto) {}
 
     private final ReceitaService receitaService;
     private final RegistroReceitaService registro;
@@ -60,13 +58,15 @@ public class ReceitaController {
     private final CopiaReceitaService copias;
     private final AmizadeService amizades;
     private final ComentarioService comentarios;
+    private final BuscaReceitaService busca;
     private final Mensagens mensagens;
 
     @Autowired
     public ReceitaController(ReceitaService receitaService, RegistroReceitaService registro, DisponibilidadeService disponibilidade,
                              CompartilhamentoService compartilhamentos, CorretorIngredientes corretor, UsuarioService usuarios,
                              CopiaReceitaService copias, AmizadeService amizades, ComentarioService comentarios,
-                             Mensagens mensagens) {
+                             BuscaReceitaService busca, Mensagens mensagens) {
+        this.busca = busca;
         this.amizades = amizades; this.comentarios = comentarios; this.mensagens = mensagens;
         this.receitaService = receitaService; this.registro = registro; this.disponibilidade = disponibilidade;
         this.compartilhamentos = compartilhamentos; this.corretor = corretor; this.usuarios = usuarios; this.copias = copias;
@@ -75,22 +75,15 @@ public class ReceitaController {
     @GetMapping("/receitas")
     public String listar(@AuthenticationPrincipal UsuarioAutenticado auth, @RequestParam(required = false) String q,
                          @RequestParam(required = false) String situacao, Model model) {
-        List<AnaliseReceita> todas = new ArrayList<>(disponibilidade.analisar(auth.getId()));
-        todas.sort((a, b) -> a.getReceita().getNome().compareToIgnoreCase(b.getReceita().getNome()));
         String consulta = q == null ? "" : q.trim();
         StatusDisponibilidade filtro = statusDe(situacao);
-        List<AnaliseReceita> exibidas = new ArrayList<>();
-        for (AnaliseReceita a : todas) {
-            if (filtro != null && a.getStatus() != filtro) continue;
-            if (!consulta.isEmpty() && !corresponde(consulta, a.getReceita())) continue;
-            exibidas.add(a);
-        }
-        model.addAttribute("analises", exibidas);
-        model.addAttribute("total", todas.size());
+        BuscaReceitaService.Resultado resultado = busca.buscar(auth.getId(), consulta, filtro);
+        model.addAttribute("analises", resultado.receitas());
+        model.addAttribute("total", resultado.total());
         model.addAttribute("compartilhadoCom", compartilhamentos.nomesDosDestinatarios(auth.getId()));
         model.addAttribute("q", consulta);
         model.addAttribute("situacao", filtro == null ? "" : situacao.toLowerCase());
-        model.addAttribute("sugestoes", exibidas.isEmpty() && !consulta.isEmpty() ? sugestoesDeBusca(consulta, todas) : List.of());
+        model.addAttribute("sugestoes", resultado.sugestoes());
         return "receitas";
     }
 
@@ -128,7 +121,7 @@ public class ReceitaController {
         model.addAttribute("receita", receita);
         model.addAttribute("itens", receitaService.ingredientesDaReceita(id));
         model.addAttribute("analise", disponibilidade.analisarReceita(receita, auth.getId()));
-        model.addAttribute("passos", passos(receita));
+        model.addAttribute("passos", busca.passos(receita));
         model.addAttribute("dono", dono);
         model.addAttribute("meuId", auth.getId());
         model.addAttribute("comentarios", comentarios.listar(id, auth.getId()));
@@ -155,7 +148,7 @@ public class ReceitaController {
         for (ReceitaIngrediente item : receitaService.ingredientesDaReceita(id))
             ingredientes.add(new LinhaIngrediente(item.getIngrediente().getNome(), ReceitaService.formatar(item.getQuantidade()), item.getUnidade()));
         List<LinhaEtapa> etapas = new ArrayList<>();
-        for (Passo p : passos(receita)) etapas.add(new LinhaEtapa(p.texto(), p.foto() == null ? "" : p.foto()));
+        for (BuscaReceitaService.Passo p : busca.passos(receita)) etapas.add(new LinhaEtapa(p.texto(), p.foto() == null ? "" : p.foto()));
         if (etapas.isEmpty()) etapas.add(new LinhaEtapa("", ""));
         Formulario form = new Formulario(receita.getNome(), receita.getDescricao(), receita.getTempoPreparoMin(), receita.getPorcoes(),
                 receita.getImagemUrl() == null ? "" : receita.getImagemUrl(), receita.getVideoUrl() == null ? "" : receita.getVideoUrl());
@@ -198,17 +191,10 @@ public class ReceitaController {
                                @RequestParam(required = false) String mensagem, RedirectAttributes flash) {
         Receita receita = receitaService.buscar(id, auth.getId()).orElse(null);
         if (receita == null) { flash.addFlashAttribute("erro", mensagens.get("erro.receita.nao-encontrada")); return "redirect:/receitas"; }
-        List<String> emails = new ArrayList<>();
-        if (amigo != null) for (Long amigoId : amigo) usuarios.encontrar(amigoId).ifPresent(u -> emails.add(u.getEmail()));
-        if (email != null && !email.isBlank()) emails.add(email);
-        if (emails.isEmpty()) { flash.addFlashAttribute("erro", mensagens.get("erro.compartilhar.nenhum-amigo")); return "redirect:/receitas/" + id; }
-        List<String> nomes = new ArrayList<>(), erros = new ArrayList<>();
-        for (String destino : emails) {
-            try { nomes.add(compartilhamentos.compartilhar(receita, usuario(auth), destino, mensagem).getDestino().getNome()); }
-            catch (IllegalArgumentException ex) { erros.add(mensagens.de(ex)); }
-        }
-        if (!nomes.isEmpty()) flash.addFlashAttribute("sucesso", mensagens.get("msg.compartilhar.ok", String.join(", ", nomes)));
-        if (!erros.isEmpty()) flash.addFlashAttribute("erro", String.join(" ", erros));
+        CompartilhamentoService.Envio envio = compartilhamentos.compartilharComVarios(receita, usuario(auth), amigo, email, mensagem);
+        if (envio.vazio()) { flash.addFlashAttribute("erro", mensagens.get("erro.compartilhar.nenhum-amigo")); return "redirect:/receitas/" + id; }
+        if (!envio.nomes().isEmpty()) flash.addFlashAttribute("sucesso", mensagens.get("msg.compartilhar.ok", String.join(", ", envio.nomes())));
+        if (!envio.erros().isEmpty()) flash.addFlashAttribute("erro", String.join(" ", envio.erros().stream().map(mensagens::de).toList()));
         return "redirect:/receitas/" + id;
     }
 
@@ -298,37 +284,6 @@ public class ReceitaController {
             linhas.add(new LinhaEtapa(texto == null ? "" : texto, atual == null ? "" : atual));
         }
         return linhas;
-    }
-
-    private List<Passo> passos(Receita receita) {
-        List<Passo> passos = new ArrayList<>();
-        if (!receita.getEtapas().isEmpty()) {
-            for (EtapaReceita e : receita.getEtapas()) passos.add(new Passo(e.getOrdem(), e.getDescricao(), e.getImagemArquivo()));
-        } else {
-            int ordem = 0;
-            for (String texto : PreparoService.dividirModoPreparo(receita.getModoPreparo())) passos.add(new Passo(++ordem, texto, null));
-        }
-        return passos;
-    }
-
-    private boolean corresponde(String consulta, Receita receita) {
-        if (CorretorIngredientes.correspondeBusca(consulta, receita.getNome())) return true;
-        if (receita.getDescricao() != null && CorretorIngredientes.correspondeBusca(consulta, receita.getDescricao())) return true;
-        for (ReceitaIngrediente item : receitaService.ingredientesDaReceita(receita.getId()))
-            if (CorretorIngredientes.correspondeBusca(consulta, item.getIngrediente().getNome())) return true;
-        return false;
-    }
-
-    /** Quando a busca não encontra nada, sugere grafias prováveis: nomes de receitas e de ingredientes parecidos com o termo. */
-    private List<String> sugestoesDeBusca(String consulta, List<AnaliseReceita> todas) {
-        List<String> candidatos = new ArrayList<>();
-        for (AnaliseReceita a : todas) candidatos.add(a.getReceita().getNome());
-        candidatos.addAll(corretor.nomesConhecidos());
-        List<String> sugestoes = new ArrayList<>();
-        CorretorIngredientes.Correcao c = corretor.corrigir(consulta);
-        if (c.alterado()) sugestoes.add(c.corrigido());
-        for (String nome : CorretorIngredientes.maisParecidos(consulta, candidatos, 4)) if (!sugestoes.contains(nome)) sugestoes.add(nome);
-        return sugestoes.subList(0, Math.min(4, sugestoes.size()));
     }
 
     private static StatusDisponibilidade statusDe(String situacao) {

@@ -3,7 +3,8 @@ package br.com.cozinhaemdia.service;
 import br.com.cozinhaemdia.model.Ingrediente;
 import br.com.cozinhaemdia.repository.IngredienteRepository;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Component;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.io.BufferedReader;
 import java.io.IOException;
@@ -28,7 +29,8 @@ import java.util.Set;
  * trocas de letras vizinhas). A correção só é aplicada quando existe uma única palavra mais
  * próxima, de modo que casos ambíguos permanecem como o usuário digitou.</p>
  */
-@Component
+@Service
+@Transactional(readOnly = true)
 public class CorretorIngredientes {
     /** Resultado da correção de um nome. {@code alterado} é verdadeiro só quando houve correção de erro de digitação. */
     public record Correcao(String original, String corrigido, boolean alterado) {}
