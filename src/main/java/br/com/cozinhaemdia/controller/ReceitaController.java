@@ -9,6 +9,8 @@ import br.com.cozinhaemdia.security.UsuarioAutenticado;
 import br.com.cozinhaemdia.service.AmizadeService;
 import br.com.cozinhaemdia.service.BuscaReceitaService;
 import br.com.cozinhaemdia.service.ComentarioService;
+import br.com.cozinhaemdia.service.ConversorUnidades;
+import br.com.cozinhaemdia.service.MedidasService;
 import br.com.cozinhaemdia.service.CompartilhamentoService;
 import br.com.cozinhaemdia.service.CopiaReceitaService;
 import br.com.cozinhaemdia.service.CorretorIngredientes;
@@ -39,7 +41,9 @@ import org.springframework.web.util.WebUtils;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 @Controller
@@ -119,7 +123,12 @@ public class ReceitaController {
         if (receita == null) { flash.addFlashAttribute("erro", mensagens.get("erro.receita.nao-encontrada")); return "redirect:/receitas"; }
         boolean dono = receita.getUsuario().getId().equals(auth.getId());
         model.addAttribute("receita", receita);
-        model.addAttribute("itens", receitaService.ingredientesDaReceita(id));
+        List<ReceitaIngrediente> itens = receitaService.ingredientesDaReceita(id);
+        Map<Long, Map<String, Double>> fatores = new LinkedHashMap<>();
+        for (ReceitaIngrediente item : itens) fatores.put(item.getId(), MedidasService.fatores(item.getUnidade(), item.getIngrediente().getNome()));
+        model.addAttribute("itens", itens);
+        model.addAttribute("fatores", fatores);
+        model.addAttribute("unidadesDeExibicao", ConversorUnidades.UNIDADES_CONVERSIVEIS);
         model.addAttribute("analise", disponibilidade.analisarReceita(receita, auth.getId()));
         model.addAttribute("passos", busca.passos(receita));
         model.addAttribute("dono", dono);

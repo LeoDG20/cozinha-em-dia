@@ -21,13 +21,14 @@ public class DespensaService {
         if (nome == null || nome.isBlank()) throw new NegocioException("erro.despensa.nome.vazio", "Informe o nome do ingrediente.");
         if (quantidade == null || quantidade <= 0) throw new NegocioException("erro.quantidade.positiva", "A quantidade deve ser maior que zero.");
         if (unidade == null || unidade.isBlank()) throw new NegocioException("erro.unidade.vazia", "Selecione uma unidade.");
+        final String unidadeUsada = ConversorUnidades.reconhecer(unidade).orElse(unidade.trim());
         Ingrediente ing = ingredientes.findByNomeIgnoreCase(nome.trim()).orElseGet(() -> ingredientes.save(new Ingrediente(nome.trim())));
         Despensa existente = despensa.findByUsuarioIdAndIngredienteId(usuario.getId(), ing.getId()).orElse(null);
-        if (existente == null) despensa.save(new Despensa(usuario, ing, quantidade, ConversorUnidades.normalizar(unidade)));
+        if (existente == null) despensa.save(new Despensa(usuario, ing, quantidade, ConversorUnidades.normalizar(unidadeUsada)));
         else {
             // A quantidade informada é convertida para a unidade já cadastrada (por exemplo, 1 kg somado a 200 g).
-            double somar = ConversorUnidades.converter(quantidade, unidade, existente.getUnidade(), ing.getNome()).orElseThrow(() ->
-                    new NegocioException("erro.despensa.unidade.incompativel", "Esse ingrediente já está cadastrado em '" + existente.getUnidade() + "', que não é compatível com '" + unidade.trim() + "'. Use uma unidade equivalente ou ajuste o item pela edição.", existente.getUnidade(), unidade.trim()));
+            double somar = ConversorUnidades.converter(quantidade, unidadeUsada, existente.getUnidade(), ing.getNome()).orElseThrow(() ->
+                    new NegocioException("erro.despensa.unidade.incompativel", "Esse ingrediente já está cadastrado em '" + existente.getUnidade() + "', que não é compatível com '" + unidadeUsada + "'. Use uma unidade equivalente ou ajuste o item pela edição.", existente.getUnidade(), unidadeUsada));
             existente.setQuantidade(existente.getQuantidade() + somar);
             despensa.save(existente);
         }

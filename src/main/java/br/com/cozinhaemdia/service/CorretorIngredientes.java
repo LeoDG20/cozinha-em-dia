@@ -108,7 +108,14 @@ public class CorretorIngredientes {
             if (partes.length == 3 && !partes[0].isBlank()) {
                 Correcao c = corrigir(partes[0]);
                 if (c.alterado()) avisos.add(new Aviso(c.original(), c.corrigido()));
-                linhas.add(c.corrigido() + " | " + partes[1].trim() + " | " + partes[2].trim());
+                String unidade = partes[2].trim();
+                Optional<String> reconhecida = ConversorUnidades.reconhecer(unidade);
+                if (reconhecida.isPresent()) {
+                    // Só avisa quando houve erro de digitação; sinônimos e plurais são trocados em silêncio.
+                    if (!reconhecida.get().equals(ConversorUnidades.normalizar(unidade))) avisos.add(new Aviso(unidade, reconhecida.get()));
+                    unidade = reconhecida.get();
+                }
+                linhas.add(c.corrigido() + " | " + partes[1].trim() + " | " + unidade);
             } else {
                 linhas.add(linha);
             }

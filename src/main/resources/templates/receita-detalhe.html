@@ -77,6 +77,11 @@
         <span class="stepper"><button type="button" data-passo="-1" th:attr="aria-label=#{detalhe.menos}">−</button><output aria-live="polite" th:text="${receita.porcoes}">2</output><button type="button" data-passo="1" th:attr="aria-label=#{detalhe.mais}">+</button></span>
         <button class="link-botao" type="button" data-original hidden th:text="#{detalhe.original}">Voltar ao original</button>
       </div>
+      <div class="medidas-escolha no-print" data-unidade-geral role="group" th:attr="aria-label=#{detalhe.ver-em}">
+        <span class="rotulo" th:text="#{detalhe.ver-em}">Ver em</span>
+        <button type="button" class="chip ativo" data-un="" th:text="#{detalhe.unidade-original}">Original</button>
+        <button type="button" class="chip" th:each="u : ${unidadesDeExibicao}" th:attr="data-un=${u}" th:text="${@mensagens.plural(u)}">g</button>
+      </div>
       <ul class="lista-ingredientes">
         <li th:each="item : ${itens}">
           <label>
@@ -84,7 +89,13 @@
             <span class="nome-ing" th:text="${@conteudo.t(item.ingrediente.nome)}">Ingrediente</span>
           </label>
           <span class="falta-tag" th:if="${#lists.contains(analise.faltantes.![nome], item.ingrediente.nome)}" th:text="#{detalhe.falta}">falta</span>
-          <span class="qtd"><span th:attr="data-qtd=${item.quantidade}" th:text="${T(br.com.cozinhaemdia.service.ReceitaService).formatar(item.quantidade)}">2</span> <span th:text="${@mensagens.unidade(item.unidade)}">unidade</span></span>
+          <span class="qtd" th:with="f=${fatores.get(item.id)}">
+            <span th:attr="data-qtd=${item.quantidade}" th:text="${T(br.com.cozinhaemdia.service.ReceitaService).formatar(item.quantidade)}">2</span>
+            <span th:if="${f.size() == 1}" class="un" th:attr="data-singular=${@mensagens.unidade(item.unidade)},data-plural=${@mensagens.plural(item.unidade)}" th:text="${@mensagens.unidade(item.unidade, item.quantidade)}">unidade</span>
+            <select th:if="${f.size() > 1}" class="un-escolha" th:attr="aria-label=#{detalhe.unidade-de(${@conteudo.t(item.ingrediente.nome)})}">
+              <option th:each="e : ${f}" th:value="${e.key}" th:attr="data-fator=${e.value},data-singular=${@mensagens.unidade(e.key)},data-plural=${@mensagens.plural(e.key)}" th:text="${@mensagens.unidade(e.key, item.quantidade * e.value)}">g</option>
+            </select>
+          </span>
         </li>
       </ul>
     </section>

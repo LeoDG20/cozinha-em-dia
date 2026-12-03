@@ -11,6 +11,19 @@
     </div>
   </div>
 
+  <section class="painel conversor-rapido" data-conversor-rapido>
+    <label for="frase" th:text="#{medidas.frase}">Escreva o que você quer converter</label>
+    <input type="text" id="frase" autocomplete="off" spellcheck="false" th:placeholder="#{medidas.frase-ph}">
+    <div class="exemplos">
+      <button type="button" class="chip" th:each="ex : ${T(java.util.List).of('medidas.ex1', 'medidas.ex2', 'medidas.ex3')}" th:text="${#messages.msg(ex)}">2 xícaras de farinha</button>
+    </div>
+    <div class="conversao-viva" aria-live="polite" hidden>
+      <p class="entendido"></p>
+      <div class="equivalencias"></div>
+      <p class="muted aviso"></p>
+    </div>
+  </section>
+
   <section class="painel">
     <form class="conversor" th:action="@{/medidas}" method="get">
       <label><span th:text="#{medidas.quantidade}">Quantidade</span><input type="text" name="valor" inputmode="decimal" placeholder="2" th:value="${valor}" required autocomplete="off"></label>

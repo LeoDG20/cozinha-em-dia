@@ -462,3 +462,25 @@ table.tabela { width: 100%; border-collapse: collapse; }
 .idiomas a:hover { text-decoration: none; background: var(--bg); color: var(--ink); }
 .idiomas a.ativo { background: var(--brand-soft); color: var(--brand-dark); }
 .acesso-topo { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 18px; }
+
+/* Escolha de unidades */
+.chip { border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink-2); border-radius: 999px; padding: 4px 12px; font: 500 12.5px/1.4 var(--sans); cursor: pointer; transition: background .15s, border-color .15s, color .15s; }
+.chip:hover { border-color: var(--brand); color: var(--brand-dark); }
+.chip.ativo { background: var(--brand); border-color: var(--brand); color: #fff; }
+.medidas-escolha { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0 0 10px; }
+.medidas-escolha .rotulo { font-size: 13px; color: var(--muted); margin-right: 2px; }
+.lista-ingredientes .qtd { display: inline-flex; align-items: center; gap: 4px; }
+.un-escolha { width: auto; min-height: 0; padding: 2px 22px 2px 6px; font: 600 13px var(--sans); color: var(--ink-2); border-color: transparent; background-color: var(--brand-soft); border-radius: 999px; cursor: pointer; }
+.un-escolha:hover { border-color: var(--brand); }
+.conversor-rapido { margin-bottom: 20px; }
+.conversor-rapido label { display: block; font-family: var(--serif); font-size: 18px; font-weight: 700; margin-bottom: 8px; }
+.conversor-rapido input { width: 100%; font-size: 18px; padding: 12px 14px; }
+.conversor-rapido .exemplos { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.conversao-viva { margin-top: 18px; }
+.conversao-viva .entendido { margin: 0 0 10px; font-weight: 600; }
+.equivalencias { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 10px; }
+.equivalencia { border: 1px solid var(--line); border-radius: 10px; padding: 12px; background: var(--bg); }
+.equivalencia b { display: block; font: 700 24px/1.2 var(--serif); }
+.equivalencia span { font-size: 13px; color: var(--muted); }
+.equivalencia.destaque { border-color: var(--brand); background: var(--brand-soft); }
+@media print { .un-escolha { appearance: none; background: none; border: 0; padding: 0; } }

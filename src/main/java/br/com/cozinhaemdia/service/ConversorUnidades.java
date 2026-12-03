@@ -95,6 +95,27 @@ public final class ConversorUnidades {
         return SINONIMOS.getOrDefault(chave, chave);
     }
 
+    /**
+     * Unidade correspondente ao que foi digitado: nome, abreviação, plural, inglês ou um erro de um caractere
+     * ("xicra", "colehr"). Vazio quando não há correspondência segura.
+     */
+    public static Optional<String> reconhecer(String digitada) {
+        String chave = normalizar(digitada);
+        if (chave.isEmpty()) return Optional.empty();
+        if (conhecida(chave)) return Optional.of(chave);
+        if (chave.length() < 4) return Optional.empty();
+        String semAcento = CorretorIngredientes.normalizar(chave);
+        java.util.Set<String> candidatas = new java.util.HashSet<>();
+        java.util.stream.Stream.concat(java.util.stream.Stream.concat(UNIDADES.keySet().stream(), java.util.stream.Stream.of("unidade", "dente")), SINONIMOS.keySet().stream())
+                .filter(nome -> nome.length() >= 4 && CorretorIngredientes.distancia(semAcento, CorretorIngredientes.normalizar(nome)) <= 1)
+                .forEach(nome -> candidatas.add(normalizar(nome)));
+        return candidatas.size() == 1 ? candidatas.stream().findFirst() : Optional.empty();
+    }
+
+    private static boolean conhecida(String unidade) {
+        return UNIDADES.containsKey(unidade) || unidade.equals("unidade") || unidade.equals("dente");
+    }
+
     /** Indica se é possível converter valores entre as duas unidades (ou se são a mesma). */
     public static boolean saoCompativeis(String origem, String destino) {
         return converter(1, origem, destino).isPresent();

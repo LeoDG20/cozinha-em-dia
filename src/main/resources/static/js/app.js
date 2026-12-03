@@ -180,20 +180,49 @@
     });
   });
 
-  // Ajuste de porções na página da receita: recalcula as quantidades proporcionalmente.
+  // Ajuste de porções e de unidades na página da receita.
   document.querySelectorAll('[data-escala]').forEach(function (caixaEscala) {
     var base = parseFloat(caixaEscala.getAttribute('data-base')) || 1;
     var atual = base;
     var saida = caixaEscala.querySelector('output');
     var formato = new Intl.NumberFormat(document.documentElement.lang || 'pt-BR', { maximumFractionDigits: 2 });
     function desenhar() {
-      saida.textContent = atual;
-      document.querySelectorAll('[data-qtd]').forEach(function (el) {
-        el.textContent = formato.format(parseFloat(el.getAttribute('data-qtd')) * atual / base);
+      if (saida) saida.textContent = atual;
+      caixaEscala.querySelectorAll('[data-qtd]').forEach(function (el) {
+        var linha = el.parentElement;
+        var escolha = linha.querySelector('.un-escolha');
+        var opcao = escolha ? escolha.options[escolha.selectedIndex] : null;
+        var valor = parseFloat(el.getAttribute('data-qtd')) * atual / base * (opcao ? parseFloat(opcao.getAttribute('data-fator')) : 1);
+        el.textContent = formato.format(valor >= 100 ? Math.round(valor) : valor);
+        var plural = valor > 1.00001;
+        var textos = escolha ? Array.prototype.slice.call(escolha.options) : linha.querySelectorAll('.un');
+        Array.prototype.forEach.call(textos, function (o) { o.textContent = o.getAttribute(plural ? 'data-plural' : 'data-singular'); });
       });
       var original = caixaEscala.querySelector('[data-original]');
       if (original) original.hidden = atual === base;
     }
+    function escolherUnidade(unidade) {
+      caixaEscala.querySelectorAll('.un-escolha').forEach(function (escolha) {
+        var tem = Array.prototype.some.call(escolha.options, function (o) { return o.value === unidade; });
+        escolha.value = tem ? unidade : escolha.options[0].value;
+      });
+      caixaEscala.querySelectorAll('[data-unidade-geral] .chip').forEach(function (chip) {
+        chip.classList.toggle('ativo', chip.getAttribute('data-un') === unidade);
+      });
+      desenhar();
+    }
+    caixaEscala.querySelectorAll('[data-unidade-geral] .chip').forEach(function (chip) {
+      chip.addEventListener('click', function () {
+        var unidade = chip.getAttribute('data-un');
+        try { localStorage.setItem('unidadePreferida', unidade); } catch (e) { /* preferência opcional */ }
+        escolherUnidade(unidade);
+      });
+    });
+    caixaEscala.querySelectorAll('.un-escolha').forEach(function (escolha) { escolha.addEventListener('change', desenhar); });
+    try {
+      var preferida = localStorage.getItem('unidadePreferida');
+      if (preferida) escolherUnidade(preferida);
+    } catch (e) { /* sem armazenamento local, fica na unidade original */ }
     caixaEscala.querySelectorAll('[data-passo]').forEach(function (b) {
       b.addEventListener('click', function () {
         atual = Math.min(99, Math.max(1, atual + parseInt(b.getAttribute('data-passo'), 10)));
@@ -202,6 +231,56 @@
     });
     var voltar = caixaEscala.querySelector('[data-original]');
     if (voltar) voltar.addEventListener('click', function () { atual = base; desenhar(); });
+  });
+
+  // Despensa: ao trocar a unidade de um item, converte a quantidade quando existe equivalência.
+  document.querySelectorAll('select.converte-quantidade').forEach(function (escolha) {
+    var anterior = escolha.options[escolha.selectedIndex];
+    escolha.addEventListener('change', function () {
+      var nova = escolha.options[escolha.selectedIndex];
+      var campo = escolha.form.querySelector('input[name=quantidade]');
+      var de = parseFloat(anterior.getAttribute('data-fator')), para = parseFloat(nova.getAttribute('data-fator'));
+      if (campo && campo.value && de > 0 && para > 0) campo.value = Math.max(0.01, Math.round(parseFloat(campo.value) * para / de * 100) / 100);
+      anterior = nova;
+    });
+  });
+
+  // Conversor por frase: o resultado aparece enquanto a pessoa digita.
+  document.querySelectorAll('[data-conversor-rapido]').forEach(function (caixa) {
+    var campo = caixa.querySelector('input');
+    var area = caixa.querySelector('.conversao-viva');
+    var espera, ultima = '';
+    function consultar() {
+      var frase = campo.value.trim();
+      ultima = frase;
+      if (!frase) { area.hidden = true; return; }
+      fetch('/api/medidas?frase=' + encodeURIComponent(frase), { headers: { 'Accept': 'application/json' }, credentials: 'same-origin' })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (d) {
+          if (!d || frase !== ultima) return;
+          area.hidden = false;
+          area.querySelector('.entendido').textContent = d.entendido || '';
+          area.querySelector('.aviso').textContent = d.aviso || '';
+          var grade = area.querySelector('.equivalencias');
+          grade.textContent = '';
+          d.linhas.forEach(function (l) {
+            var cartao = document.createElement('div');
+            cartao.className = 'equivalencia' + (l.destaque ? ' destaque' : '');
+            var numero = document.createElement('b');
+            numero.textContent = l.quantidade;
+            var nome = document.createElement('span');
+            nome.textContent = l.rotulo;
+            cartao.appendChild(numero);
+            cartao.appendChild(nome);
+            grade.appendChild(cartao);
+          });
+        })
+        .catch(function () { area.hidden = true; });
+    }
+    campo.addEventListener('input', function () { clearTimeout(espera); espera = setTimeout(consultar, 250); });
+    caixa.querySelectorAll('.exemplos .chip').forEach(function (chip) {
+      chip.addEventListener('click', function () { campo.value = chip.textContent; consultar(); });
+    });
   });
 
   // Copiar a lista de compras e imprimir.
