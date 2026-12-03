@@ -33,12 +33,17 @@
 | `GET` | `/o-que-posso-fazer` | Comparar estoque e ingredientes das receitas |
 | `GET` | `/mercado` | Lista de mercado: escolher receitas (`receitas`, `f`) e ver o que falta, somado entre elas |
 | `POST` | `/mercado/comprar` | Somar à despensa os itens marcados como comprados (`item` no formato `quantidade\|unidade\|nome`) |
+| `GET` | `/api/medidas?frase=` | Interpretar um pedido em texto livre e devolver as equivalências (JSON: `ok`, `entendido`, `aviso`, `linhas`) |
+| `POST` | `/api/texto/revisar` | Apontar palavras que parecem erradas no parâmetro `texto` e sugerir correções (JSON). Usa `POST` para o texto não ir no endereço e exige o token CSRF (cabeçalho `X-CSRF-TOKEN`) |
 | `GET` | `/medidas` | Conversor de medidas (`valor`, `de`, `para` e `ingrediente` opcional) com tabelas de referência |
 | `GET` | `/amigos` | Listar amigos, pedidos recebidos e pedidos enviados |
 | `POST` | `/amigos` | Enviar pedido de amizade (`email`) |
 | `POST` | `/amigos/{id}/aceitar` | Aceitar um pedido recebido |
 | `POST` | `/amigos/{id}/recusar` | Recusar um pedido recebido ou cancelar um pedido enviado |
 | `POST` | `/amigos/{id}/desfazer` | Desfazer uma amizade |
+| `POST` | `/amigos/link/renovar` | Gerar um novo link de convite, invalidando o anterior |
+| `GET` | `/convite/{codigo}` | Mostrar quem convidou. Sem login, a pessoa é levada a entrar ou criar a conta e depois volta ao convite |
+| `POST` | `/convite/{codigo}` | Enviar o pedido de amizade ao dono do link (ou aceitar o pedido que ele já tinha enviado) |
 
 Qualquer rota aceita o parâmetro `lang` (`pt-BR` ou `en`) para trocar o idioma da interface; a escolha fica no cookie `idioma`, e valores desconhecidos são ignorados.
 
