@@ -185,18 +185,41 @@
     var base = parseFloat(caixaEscala.getAttribute('data-base')) || 1;
     var atual = base;
     var saida = caixaEscala.querySelector('output');
-    var formato = new Intl.NumberFormat(document.documentElement.lang || 'pt-BR', { maximumFractionDigits: 2 });
+    var idioma = document.documentElement.lang || 'pt-BR';
+    var inteiro = new Intl.NumberFormat(idioma, { maximumFractionDigits: 0 });
+    var decimal = new Intl.NumberFormat(idioma, { maximumFractionDigits: 2 });
+    var pequeno = new Intl.NumberFormat(idioma, { maximumSignificantDigits: 2 });
+    var CASEIRAS = ['xícara', 'colher', 'colher de chá'];
+    var FRACOES = [[0, ''], [0.25, '¼'], [1 / 3, '⅓'], [0.5, '½'], [2 / 3, '⅔'], [0.75, '¾'], [1, '']];
+    // Xícaras e colheres aparecem em frações quando a diferença é pequena; o resto, em decimais que não zeram.
+    function escrever(valor, unidade) {
+      if (valor >= 100) return inteiro.format(valor);
+      if (CASEIRAS.indexOf(unidade) >= 0 && valor >= 0.2) {
+        var todo = Math.floor(valor), resto = valor - todo;
+        var perto = FRACOES.reduce(function (a, b) { return Math.abs(b[0] - resto) < Math.abs(a[0] - resto) ? b : a; });
+        var aproximado = todo + perto[0];
+        if (aproximado > 0 && Math.abs(aproximado - valor) / valor <= 0.05) {
+          if (perto[0] === 1) todo += 1;
+          return (todo ? inteiro.format(todo) : '') + perto[1];
+        }
+      }
+      return valor >= 1 ? decimal.format(valor) : pequeno.format(valor);
+    }
     function desenhar() {
       if (saida) saida.textContent = atual;
       caixaEscala.querySelectorAll('[data-qtd]').forEach(function (el) {
         var linha = el.parentElement;
         var escolha = linha.querySelector('.un-escolha');
         var opcao = escolha ? escolha.options[escolha.selectedIndex] : null;
-        var valor = parseFloat(el.getAttribute('data-qtd')) * atual / base * (opcao ? parseFloat(opcao.getAttribute('data-fator')) : 1);
-        el.textContent = formato.format(valor >= 100 ? Math.round(valor) : valor);
-        var plural = valor > 1.00001;
+        var quantidade = parseFloat(el.getAttribute('data-qtd')) * atual / base;
+        var valor = quantidade * (opcao ? parseFloat(opcao.getAttribute('data-fator')) : 1);
+        el.textContent = escrever(valor, opcao ? opcao.getAttribute('data-unidade') : '');
+        // Cada opção tem o próprio singular ou plural, conforme o valor que a quantidade teria nela.
         var textos = escolha ? Array.prototype.slice.call(escolha.options) : linha.querySelectorAll('.un');
-        Array.prototype.forEach.call(textos, function (o) { o.textContent = o.getAttribute(plural ? 'data-plural' : 'data-singular'); });
+        Array.prototype.forEach.call(textos, function (o) {
+          var nela = quantidade * (parseFloat(o.getAttribute('data-fator')) || 1);
+          o.textContent = o.getAttribute(nela > 1.00001 ? 'data-plural' : 'data-singular');
+        });
       });
       var original = caixaEscala.querySelector('[data-original]');
       if (original) original.hidden = atual === base;
@@ -225,7 +248,7 @@
     } catch (e) { /* sem armazenamento local, fica na unidade original */ }
     caixaEscala.querySelectorAll('[data-passo]').forEach(function (b) {
       b.addEventListener('click', function () {
-        atual = Math.min(99, Math.max(1, atual + parseInt(b.getAttribute('data-passo'), 10)));
+        atual = Math.min(999, Math.max(1, atual + parseInt(b.getAttribute('data-passo'), 10)));
         desenhar();
       });
     });
@@ -387,14 +410,34 @@
   });
 
   // Despensa: ao trocar a unidade de um item, converte a quantidade quando existe equivalência.
+  // A conta parte sempre do último valor informado, para que várias trocas seguidas não acumulem arredondamentos.
   document.querySelectorAll('select.converte-quantidade').forEach(function (escolha) {
-    var anterior = escolha.options[escolha.selectedIndex];
+    var campo = escolha.form.querySelector('input[name=quantidade]');
+    if (!campo) return;
+    var base = { quantidade: parseFloat(campo.value), opcao: escolha.options[escolha.selectedIndex] };
+    var aviso = null;
+    function avisar(texto) {
+      if (aviso) { aviso.remove(); aviso = null; }
+      if (!texto) return;
+      aviso = document.createElement('small');
+      aviso.className = 'aviso-unidade';
+      aviso.setAttribute('role', 'status');
+      aviso.textContent = texto;
+      escolha.form.appendChild(aviso);
+    }
+    campo.addEventListener('input', function () {
+      base = { quantidade: parseFloat(campo.value), opcao: escolha.options[escolha.selectedIndex] };
+      avisar('');
+    });
     escolha.addEventListener('change', function () {
       var nova = escolha.options[escolha.selectedIndex];
-      var campo = escolha.form.querySelector('input[name=quantidade]');
-      var de = parseFloat(anterior.getAttribute('data-fator')), para = parseFloat(nova.getAttribute('data-fator'));
-      if (campo && campo.value && de > 0 && para > 0) campo.value = Math.max(0.01, Math.round(parseFloat(campo.value) * para / de * 100) / 100);
-      anterior = nova;
+      // Os fatores são relativos à unidade gravada; a razão entre dois deles converte de uma unidade para a outra.
+      var de = parseFloat(base.opcao.getAttribute('data-fator')), para = parseFloat(nova.getAttribute('data-fator'));
+      if (nova === base.opcao) { campo.value = base.quantidade || ''; avisar(''); }
+      else if (de > 0 && para > 0 && base.quantidade > 0) {
+        campo.value = Math.max(0.0001, Number((base.quantidade * para / de).toFixed(4)));
+        avisar('');
+      } else { campo.value = ''; avisar(traduzir('novaQuantidade')); }
     });
   });
 

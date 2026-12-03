@@ -19,8 +19,9 @@ public class DespensaService {
     @Transactional
     public void adicionar(Usuario usuario, String nome, Double quantidade, String unidade) {
         if (nome == null || nome.isBlank()) throw new NegocioException("erro.despensa.nome.vazio", "Informe o nome do ingrediente.");
-        if (quantidade == null || quantidade <= 0) throw new NegocioException("erro.quantidade.positiva", "A quantidade deve ser maior que zero.");
+        Limites.quantidade(quantidade);
         if (unidade == null || unidade.isBlank()) throw new NegocioException("erro.unidade.vazia", "Selecione uma unidade.");
+        Limites.ingrediente(nome.trim(), unidade.trim());
         final String unidadeUsada = ConversorUnidades.reconhecer(unidade).orElse(unidade.trim());
         Ingrediente ing = ingredientes.findByNomeIgnoreCase(nome.trim()).orElseGet(() -> ingredientes.save(new Ingrediente(nome.trim())));
         Despensa existente = despensa.findByUsuarioIdAndIngredienteId(usuario.getId(), ing.getId()).orElse(null);
@@ -56,8 +57,9 @@ public class DespensaService {
 
     @Transactional
     public void atualizar(Long itemId, Long usuarioId, Double quantidade, String unidade) {
-        if (quantidade == null || quantidade <= 0) throw new NegocioException("erro.quantidade.positiva", "A quantidade deve ser maior que zero.");
+        Limites.quantidade(quantidade);
         if (unidade == null || unidade.isBlank()) throw new NegocioException("erro.unidade.vazia", "Selecione uma unidade.");
+        Limites.ingrediente(null, unidade.trim());
         Despensa item = despensa.findByIdAndUsuarioId(itemId, usuarioId).orElseThrow(() -> new NegocioException("erro.despensa.item.nao-encontrado", "Item não encontrado na sua despensa."));
         item.setQuantidade(quantidade);
         item.setUnidade(ConversorUnidades.normalizar(unidade));

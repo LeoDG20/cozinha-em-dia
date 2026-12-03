@@ -21,8 +21,8 @@
         <label><span th:text="#{campo.nome}">Nome</span><input type="text" name="nome" data-revisar spellcheck="true" th:value="${form.nome()}" th:placeholder="#{form.nome-ph}" maxlength="120" required></label>
         <label><span th:text="#{form.descricao}">Descrição</span> <span class="opcional" th:text="#{form.opcional}">(opcional)</span><input type="text" name="descricao" data-revisar spellcheck="true" th:value="${form.descricao()}" maxlength="500"></label>
         <div class="duas-colunas">
-          <label><span th:text="#{form.tempo}">Tempo de preparo, em minutos</span><input type="number" name="tempoPreparoMin" min="1" th:value="${form.tempo()}"></label>
-          <label><span th:text="#{detalhe.porcoes}">Porções</span><input type="number" name="porcoes" min="1" th:value="${form.porcoes()}"></label>
+          <label><span th:text="#{form.tempo}">Tempo de preparo, em minutos</span><input type="number" name="tempoPreparoMin" min="1" max="100000" th:value="${form.tempo()}"></label>
+          <label><span th:text="#{detalhe.porcoes}">Porções</span><input type="number" name="porcoes" min="1" max="999" th:value="${form.porcoes()}"></label>
         </div>
       </div>
     </fieldset>

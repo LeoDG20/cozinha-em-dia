@@ -80,6 +80,9 @@ public class UsuarioService {
         if (nome.trim().length() > TAMANHO_MAXIMO_NOME)
             throw new NegocioException("erro.cadastro.nome.longo", "O nome deve ter no máximo " + TAMANHO_MAXIMO_NOME + " caracteres.", TAMANHO_MAXIMO_NOME);
         if (!emailValido(email.trim())) throw new NegocioException("erro.cadastro.email.invalido", "Informe um e-mail válido, por exemplo voce@email.com.");
+        // O BCrypt considera no máximo 72 bytes; acima disso o codificador recusa a senha.
+        if (senha.getBytes(java.nio.charset.StandardCharsets.UTF_8).length > 72)
+            throw new NegocioException("erro.cadastro.senha.longa", "Use uma senha de até 72 caracteres (letras acentuadas contam como dois).");
         if (!senha.equals(confirmarSenha)) throw new NegocioException("erro.cadastro.senhas", "As senhas não coincidem.");
         if (usuarios.existsByEmailIgnoreCase(email.trim())) throw new NegocioException("erro.cadastro.email.existe", "Já existe uma conta com esse e-mail.");
         return usuarios.save(new Usuario(nome.trim(), email.trim().toLowerCase(), encoder.encode(senha)));

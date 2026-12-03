@@ -13,6 +13,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.util.MultiValueMap;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -59,8 +60,10 @@ public class MercadoController {
 
     /** Soma à despensa os itens marcados como comprados. Cada valor chega no formato "quantidade|unidade|nome". */
     @PostMapping("/mercado/comprar")
-    public String comprar(@AuthenticationPrincipal UsuarioAutenticado auth, @RequestParam(required = false) List<String> item,
+    public String comprar(@AuthenticationPrincipal UsuarioAutenticado auth, @RequestParam MultiValueMap<String, String> campos,
                           @RequestParam(required = false) List<Long> receitas, RedirectAttributes flash) {
+        // Lido assim porque uma List<String> seria dividida pela vírgula quando há um só item marcado.
+        List<String> item = campos.get("item");
         if (receitas != null) flash.addAttribute("receitas", receitas);
         flash.addAttribute("f", "1");
         if (item == null || item.isEmpty()) {

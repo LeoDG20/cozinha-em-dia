@@ -63,7 +63,7 @@ public class CorretorIngredientes {
     /** Corrige o nome digitado. Se já for um nome conhecido, devolve a grafia cadastrada (acentos e maiúsculas). */
     public Correcao corrigir(String digitado) {
         String original = digitado == null ? "" : digitado.trim().replaceAll("\\s+", " ");
-        if (original.isEmpty()) return new Correcao(original, original, false);
+        if (original.isEmpty() || original.length() > Limites.NOME_INGREDIENTE) return new Correcao(original, original, false);
 
         Map<String, String> conhecidos = mapaConhecidos();
         String chave = normalizar(original);
@@ -158,7 +158,7 @@ public class CorretorIngredientes {
      */
     public Verificacao verificar(String digitado) {
         String original = digitado == null ? "" : digitado.trim().replaceAll("\\s+", " ");
-        if (original.isEmpty()) return new Verificacao(original, true, original, false, List.of());
+        if (original.isEmpty() || original.length() > Limites.NOME_INGREDIENTE) return new Verificacao(original, true, original, false, List.of());
         if (TradutorConteudo.emIngles()) return verificarEmIngles(original);
         Correcao c = corrigir(original);
         if (mapaConhecidos().containsKey(normalizar(original))) return new Verificacao(original, true, c.corrigido(), false, List.of());

@@ -239,7 +239,7 @@ class AmigosMercadoEMedidasTest {
 
         mvc.perform(get("/medidas").param("valor", "2").param("de", "xícara").param("para", "g").param("ingrediente", "Farinha de trigo").with(como(ANA)))
                 .andExpect(status().isOk())
-                .andExpect(content().string(containsString("2 xícara de Farinha de trigo = 240 g")));
+                .andExpect(content().string(containsString("2 xícaras de farinha de trigo = 240 g")));
     }
 
     @Test

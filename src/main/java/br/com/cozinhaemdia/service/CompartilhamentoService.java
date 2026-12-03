@@ -43,7 +43,7 @@ public class CompartilhamentoService {
             throw new NegocioException("erro.compartilhar.nao-amigo", destino.getNome() + " ainda não é seu amigo. Envie um pedido na página Amigos para poder compartilhar receitas.", destino.getNome());
         if (compartilhamentos.existsByReceitaIdAndDestinoId(receita.getId(), destino.getId()))
             throw new NegocioException("erro.compartilhar.ja", "Esta receita já foi compartilhada com " + destino.getNome() + ".", destino.getNome());
-        String nota = mensagem == null ? "" : mensagem.trim();
+        String nota = mensagem == null ? "" : mensagem.replace("\r\n", "\n").trim();
         if (nota.length() > 200) throw new NegocioException("erro.compartilhar.mensagem.longa", "A mensagem deve ter no máximo 200 caracteres.");
         return compartilhamentos.save(new Compartilhamento(receita, destino, nota.isEmpty() ? null : nota));
     }
@@ -57,10 +57,14 @@ public class CompartilhamentoService {
     @Transactional
     public Envio compartilharComVarios(Receita receita, Usuario origem, List<Long> amigos, String email, String mensagem) {
         List<String> emails = new java.util.ArrayList<>();
-        if (amigos != null) for (Long id : amigos) usuarios.findById(id).ifPresent(u -> emails.add(u.getEmail()));
-        if (email != null && !email.isBlank()) emails.add(email);
-        List<String> nomes = new java.util.ArrayList<>();
         List<IllegalArgumentException> erros = new java.util.ArrayList<>();
+        // A recusa de um identificador que não é de um amigo não diz o nome: bastaria trocar o número para descobrir quem é quem.
+        if (amigos != null) for (Long id : amigos) {
+            if (amizades.saoAmigos(origem.getId(), id)) usuarios.findById(id).ifPresent(u -> emails.add(u.getEmail()));
+            else erros.add(new NegocioException("erro.compartilhar.nao-amigo.id", "Essa pessoa ainda não é seu amigo."));
+        }
+        if (email != null && !email.isBlank() && emails.stream().noneMatch(email.trim()::equalsIgnoreCase)) emails.add(email);
+        List<String> nomes = new java.util.ArrayList<>();
         for (String destino : emails) {
             try { nomes.add(compartilhar(receita, origem, destino, mensagem).getDestino().getNome()); }
             catch (IllegalArgumentException ex) { erros.add(ex); }

@@ -29,7 +29,7 @@ class MedidasControllerTest {
         Resultado r = MedidasController.converter("2", "xícara", "g", "Farinha de trigo", MENSAGENS);
 
         assertTrue(r.ok());
-        assertEquals("2 xícara de Farinha de trigo = 240 g", r.texto());
+        assertEquals("2 xícaras de farinha de trigo = 240 g", r.texto());
         assertNotNull(r.aviso(), "conversão por densidade deve avisar que é aproximada");
     }
 

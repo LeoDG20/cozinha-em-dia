@@ -63,7 +63,7 @@
         <table class="tabela">
           <thead><tr><th th:text="#{medidas.col-ingrediente}">Ingrediente</th><th th:text="#{medidas.col-xicara}">1 xícara</th><th th:text="#{medidas.col-colher}">1 colher</th></tr></thead>
           <tbody>
-            <tr th:each="e : ${referencia}"><td th:text="${e.ingrediente}">Farinha</td><td th:text="${e.xicara}">120 g</td><td th:text="${e.colher}">7,5 g</td></tr>
+            <tr th:each="e : ${referencia}"><td th:text="${@conteudo.t(e.ingrediente)}">Farinha</td><td th:text="${e.xicara}">120 g</td><td th:text="${e.colher}">7,5 g</td></tr>
           </tbody>
         </table>
       </div>

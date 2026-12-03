@@ -47,6 +47,11 @@ public final class ConversorUnidades {
             Map.entry("unidades", "unidade"), Map.entry("dentes", "dente"),
             Map.entry("colheres", "colher"), Map.entry("colher de sopa", "colher"), Map.entry("colheres de sopa", "colher"),
             Map.entry("colher sopa", "colher"), Map.entry("cs", "colher"),
+            Map.entry("colheres sopa", "colher"), Map.entry("colheres cha", "colher de chá"), Map.entry("colheres chá", "colher de chá"),
+            Map.entry("colher chá", "colher de chá"),
+            // "Xícara de chá" é o nome usado nas receitas brasileiras para a xícara de 240 ml.
+            Map.entry("xícara de chá", "xícara"), Map.entry("xícaras de chá", "xícara"), Map.entry("xicara de cha", "xícara"),
+            Map.entry("xicaras de cha", "xícara"), Map.entry("xícara chá", "xícara"), Map.entry("xicara cha", "xícara"),
             Map.entry("colher de cha", "colher de chá"), Map.entry("colheres de chá", "colher de chá"),
             Map.entry("colheres de cha", "colher de chá"), Map.entry("colher cha", "colher de chá"), Map.entry("cc", "colher de chá"),
             Map.entry("xicara", "xícara"), Map.entry("xicaras", "xícara"), Map.entry("xícaras", "xícara"),
@@ -62,6 +67,8 @@ public final class ConversorUnidades {
         DENSIDADES.put("farinha de trigo", 0.50);
         DENSIDADES.put("farinha de rosca", 0.46);
         DENSIDADES.put("farinha de mandioca", 0.58);
+        DENSIDADES.put("farinha de aveia", 0.38);
+        DENSIDADES.put("farinha de amendoa", 0.40);
         DENSIDADES.put("farinha", 0.50);
         DENSIDADES.put("acucar mascavo", 0.72);
         DENSIDADES.put("acucar de confeiteiro", 0.55);
@@ -80,11 +87,21 @@ public final class ConversorUnidades {
         DENSIDADES.put("azeite", 0.91);
         DENSIDADES.put("leite condensado", 1.30);
         DENSIDADES.put("creme de leite", 1.00);
+        DENSIDADES.put("leite em po", 0.50);
+        DENSIDADES.put("leite de coco", 1.00);
         DENSIDADES.put("leite", 1.03);
         DENSIDADES.put("agua", 1.00);
         DENSIDADES.put("mel", 1.42);
         DENSIDADES.put("sal", 1.20);
     }
+
+    /**
+     * "Farinha" e "leite" sozinhos dão nome a produtos muito diferentes (doce de leite, farinha de coco). A densidade
+     * genérica só vale para o produto comum; nos demais casos o conversor admite que não sabe.
+     */
+    private static final Map<String, java.util.regex.Pattern> PRODUTO_COMUM = Map.of(
+            "farinha", java.util.regex.Pattern.compile("farinha( integral)?"),
+            "leite", java.util.regex.Pattern.compile("leite( integral| desnatado| semidesnatado| morno| quente| gelado)?"));
 
     private ConversorUnidades() {}
 
@@ -154,8 +171,11 @@ public final class ConversorUnidades {
     public static Optional<Double> densidade(String ingrediente) {
         if (ingrediente == null || ingrediente.isBlank()) return Optional.empty();
         String nome = Normalizer.normalize(ingrediente, Normalizer.Form.NFD).replaceAll("\\p{M}", "").toLowerCase(Locale.ROOT).trim();
-        for (Map.Entry<String, Double> e : DENSIDADES.entrySet())
-            if (java.util.regex.Pattern.compile("(?<![a-z])" + e.getKey() + "(?![a-z])").matcher(nome).find()) return Optional.of(e.getValue());
+        for (Map.Entry<String, Double> e : DENSIDADES.entrySet()) {
+            if (!java.util.regex.Pattern.compile("(?<![a-z])" + e.getKey() + "(?![a-z])").matcher(nome).find()) continue;
+            java.util.regex.Pattern comum = PRODUTO_COMUM.get(e.getKey());
+            if (comum == null || comum.matcher(nome).matches()) return Optional.of(e.getValue());
+        }
         return Optional.empty();
     }
 

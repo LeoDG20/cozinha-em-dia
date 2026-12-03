@@ -69,6 +69,14 @@ public class ReceitaService {
     }
     private void validarReceita(Receita r, List<LinhaIngrediente> linhas) {
         if (r.getNome().isBlank()) throw new NegocioException("erro.receita.nome.vazio", "Informe o nome da receita.");
+        if (r.getNome().length() > Limites.NOME_RECEITA)
+            throw new NegocioException("erro.receita.nome.longo", "O nome da receita deve ter no máximo " + Limites.NOME_RECEITA + " caracteres.", Limites.NOME_RECEITA);
+        if (r.getDescricao().length() > Limites.DESCRICAO_RECEITA)
+            throw new NegocioException("erro.receita.descricao.longa", "A descrição deve ter no máximo " + Limites.DESCRICAO_RECEITA + " caracteres.", Limites.DESCRICAO_RECEITA);
+        if (foraDoIntervalo(r.getTempoPreparoMin(), Limites.TEMPO_PREPARO_MINUTOS))
+            throw new NegocioException("erro.receita.tempo", "O tempo de preparo deve ser de pelo menos 1 minuto.");
+        if (foraDoIntervalo(r.getPorcoes(), Limites.PORCOES))
+            throw new NegocioException("erro.receita.porcoes", "O número de porções deve ficar entre 1 e " + Limites.PORCOES + ".", Limites.PORCOES);
         if (r.getModoPreparo().isBlank()) throw new NegocioException("erro.receita.modo.vazio", "Informe o modo de preparo.");
         if (linhas.isEmpty()) throw new NegocioException("erro.receita.sem-ingredientes", "Adicione pelo menos um ingrediente.");
         Set<String> nomes = new HashSet<>();
@@ -85,10 +93,13 @@ public class ReceitaService {
             if (partes.length != 3) throw new NegocioException("erro.receita.linha.formato", "Linha " + numero + ": use Nome do ingrediente | quantidade | unidade.", numero);
             String nome = partes[0].trim(), unidade = partes[2].trim().toLowerCase(Locale.ROOT);
             if (nome.isBlank() || unidade.isBlank()) throw new NegocioException("erro.receita.linha.vazia", "Linha " + numero + ": preencha nome, quantidade e unidade.", numero);
-            double qtd;
-            try { qtd = Double.parseDouble(partes[1].trim().replace(',', '.')); }
-            catch (NumberFormatException e) { throw new NegocioException("erro.receita.linha.qtd-invalida", "Linha " + numero + ": quantidade inválida.", numero); }
-            if (qtd <= 0) throw new NegocioException("erro.receita.linha.qtd-positiva", "Linha " + numero + ": a quantidade deve ser maior que zero.", numero);
+            Limites.ingrediente(nome, unidade);
+            // Aceita vírgula, separador de milhar e frações ("1 1/2"), como o conversor de medidas.
+            final int linhaAtual = numero;
+            double qtd = MedidasService.numero(partes[1]).orElseThrow(() ->
+                    new NegocioException("erro.receita.linha.qtd-invalida", "Linha " + linhaAtual + ": quantidade inválida.", linhaAtual));
+            if (qtd > Limites.QUANTIDADE_MAXIMA) throw new NegocioException("erro.quantidade.grande", "A quantidade informada é grande demais.");
+            if (!(qtd > 0)) throw new NegocioException("erro.receita.linha.qtd-positiva", "Linha " + numero + ": a quantidade deve ser maior que zero.", numero);
             linhas.add(new LinhaIngrediente(nome, qtd, unidade));
         }
         return linhas;
@@ -101,11 +112,40 @@ public class ReceitaService {
         }
         receitaIngredientes.saveAll(itens);
     }
+    private static boolean foraDoIntervalo(Integer valor, int maximo) {
+        return valor != null && (valor < 1 || valor > maximo);
+    }
+
+    /** Quantidade para o formulário de receita: sem separador de milhar e sem o arredondamento da exibição. */
+    public static String formatarExato(Double valor) {
+        String texto = paraCampo(valor);
+        return "en".equals(idiomaAtual().getLanguage()) ? texto : texto.replace('.', ',');
+    }
+
     public static String formatar(Double valor) {
         if (valor == null) return "0";
         if (Math.abs(valor - Math.rint(valor)) < 0.00001) return String.valueOf((long)Math.rint(valor));
         return String.format(idiomaAtual(), "%.2f", valor).replaceAll("0+$", "").replaceAll("[,.]$", "");
     }
+    /**
+     * Resultado de uma conversão: inteiro a partir de 100, duas casas a partir de 1 e, abaixo disso, dois algarismos
+     * significativos, para que quantidades pequenas (0,005 l) não apareçam como zero.
+     */
+    public static String formatarMedida(double valor) {
+        if (!Double.isFinite(valor)) return "";
+        if (valor >= 100) return String.valueOf(Math.round(valor));
+        java.math.BigDecimal numero = java.math.BigDecimal.valueOf(valor);
+        numero = valor >= 1 ? numero.setScale(2, java.math.RoundingMode.HALF_UP) : numero.round(new java.math.MathContext(2));
+        String texto = numero.stripTrailingZeros().toPlainString();
+        return "en".equals(idiomaAtual().getLanguage()) ? texto : texto.replace('.', ',');
+    }
+
+    /** Quantidade no formato aceito por campos numéricos (ponto decimal, até quatro casas). */
+    public static String paraCampo(Double valor) {
+        if (valor == null || !Double.isFinite(valor)) return "";
+        return java.math.BigDecimal.valueOf(valor).setScale(4, java.math.RoundingMode.HALF_UP).stripTrailingZeros().toPlainString();
+    }
+
     /** Idioma da requisição em andamento; fora de uma requisição, português do Brasil. */
     private static Locale idiomaAtual() {
         return LocaleContextHolder.getLocaleContext() == null ? Locale.forLanguageTag("pt-BR") : LocaleContextHolder.getLocale();

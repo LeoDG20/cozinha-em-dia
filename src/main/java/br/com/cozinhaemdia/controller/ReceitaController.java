@@ -155,7 +155,7 @@ public class ReceitaController {
         if (receita == null) { flash.addFlashAttribute("erro", mensagens.get("erro.receita.nao-encontrada")); return "redirect:/receitas"; }
         List<LinhaIngrediente> ingredientes = new ArrayList<>();
         for (ReceitaIngrediente item : receitaService.ingredientesDaReceita(id))
-            ingredientes.add(new LinhaIngrediente(item.getIngrediente().getNome(), ReceitaService.formatar(item.getQuantidade()), item.getUnidade()));
+            ingredientes.add(new LinhaIngrediente(item.getIngrediente().getNome(), ReceitaService.formatarExato(item.getQuantidade()), item.getUnidade()));
         List<LinhaEtapa> etapas = new ArrayList<>();
         for (BuscaReceitaService.Passo p : busca.passos(receita)) etapas.add(new LinhaEtapa(p.texto(), p.foto() == null ? "" : p.foto()));
         if (etapas.isEmpty()) etapas.add(new LinhaEtapa("", ""));

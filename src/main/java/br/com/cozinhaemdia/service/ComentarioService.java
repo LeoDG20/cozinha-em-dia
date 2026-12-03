@@ -38,7 +38,7 @@ public class ComentarioService {
 
     @Transactional
     public Comentario comentar(Long receitaId, Long autorId, String texto) {
-        String limpo = texto == null ? "" : texto.trim();
+        String limpo = texto == null ? "" : texto.replace("\r\n", "\n").trim();
         if (limpo.isEmpty()) throw new NegocioException("erro.comentario.vazio", "Escreva o comentário antes de enviar.");
         if (limpo.length() > TAMANHO_MAXIMO) throw new NegocioException("erro.comentario.longo", "O comentário deve ter no máximo " + TAMANHO_MAXIMO + " caracteres.", TAMANHO_MAXIMO);
         Receita receita = compartilhamentos.visivelPara(receitaId, autorId)

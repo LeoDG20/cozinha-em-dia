@@ -24,7 +24,7 @@
           <div class="campo-nome">
             <label><span th:text="#{despensa.ingrediente}">Ingrediente</span><input type="text" name="nome" th:placeholder="#{despensa.ingrediente-ph}" maxlength="100" required list="lista-ingredientes" autocomplete="off" class="js-ingrediente"></label>
           </div>
-          <label><span th:text="#{despensa.quantidade}">Quantidade</span><input type="number" name="quantidade" min="0.01" step="0.01" placeholder="500" required></label>
+          <label><span th:text="#{despensa.quantidade}">Quantidade</span><input type="number" name="quantidade" min="0.0001" step="any" placeholder="500" required></label>
           <label><span th:text="#{despensa.unidade}">Unidade</span><select name="unidade" required><option th:each="u : ${unidades}" th:value="${u}" th:text="${@mensagens.unidade(u)}">g</option></select></label>
           <button class="btn btn-primary" type="submit" th:text="#{despensa.adicionar}">Adicionar</button>
         </form>
@@ -45,8 +45,8 @@
               <td>
                 <form class="edicao-inline" th:action="@{/despensa/editar}" method="post">
                   <input type="hidden" name="itemId" th:value="${item.id}">
-                  <input type="number" name="quantidade" min="0.01" step="0.01" required th:value="${#numbers.formatDecimal(item.quantidade, 1, 'NONE', 2, 'POINT')}" th:attr="aria-label=#{despensa.quantidade}">
-                  <select name="unidade" class="converte-quantidade" th:with="f=${T(br.com.cozinhaemdia.service.MedidasService).fatores(item.unidade, item.ingrediente.nome)}" th:attr="aria-label=#{despensa.unidade}"><option th:each="u : ${unidades}" th:value="${u}" th:text="${@mensagens.unidade(u)}" th:selected="${u == item.unidade}" th:attr="data-fator=${f.get(u)}">g</option></select>
+                  <input type="number" name="quantidade" min="0.0001" step="any" required th:value="${T(br.com.cozinhaemdia.service.ReceitaService).paraCampo(item.quantidade)}" th:attr="aria-label=#{despensa.quantidade}">
+                  <select name="unidade" class="converte-quantidade" th:with="f=${T(br.com.cozinhaemdia.service.MedidasService).fatores(item.unidade, item.ingrediente.nome)}" th:attr="aria-label=#{despensa.unidade}"><option th:if="${!#lists.contains(unidades, item.unidade)}" th:value="${item.unidade}" th:text="${@mensagens.unidade(item.unidade)}" selected th:attr="data-fator=${f.get(item.unidade)}">lata</option><option th:each="u : ${unidades}" th:value="${u}" th:text="${@mensagens.unidade(u)}" th:selected="${u == item.unidade}" th:attr="data-fator=${f.get(u)}">g</option></select>
                   <button class="acao-icone" type="submit" th:title="#{despensa.salvar}" th:attr="aria-label=#{despensa.salvar}"><svg class="i"><use href="#i-ok"/></svg></button>
                 </form>
               </td>

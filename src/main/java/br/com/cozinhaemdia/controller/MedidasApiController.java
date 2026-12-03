@@ -2,6 +2,7 @@ package br.com.cozinhaemdia.controller;
 
 import br.com.cozinhaemdia.config.Mensagens;
 import br.com.cozinhaemdia.service.ConversorUnidades;
+import br.com.cozinhaemdia.service.Limites;
 import br.com.cozinhaemdia.service.MedidasService;
 import br.com.cozinhaemdia.service.ReceitaService;
 import br.com.cozinhaemdia.service.TradutorConteudo;
@@ -38,12 +39,13 @@ public class MedidasApiController {
         Optional<MedidasService.Pedido> interpretado = medidas.interpretar(frase);
         if (interpretado.isEmpty()) return new Resposta(false, null, mensagens.get("medidas.nao-entendi"), List.of());
         MedidasService.Pedido p = interpretado.get();
+        if (p.valor() > Limites.QUANTIDADE_MAXIMA) return new Resposta(false, null, mensagens.get("erro.quantidade.grande"), List.of());
 
         List<Linha> linhas = new ArrayList<>();
         MedidasService.fatores(p.de(), p.ingrediente()).forEach((unidade, fator) -> {
             if (unidade.equals(p.de())) return;
-            double valor = arredondar(p.valor() * fator);
-            linhas.add(new Linha(unidade, mensagens.unidade(unidade, valor), ReceitaService.formatar(valor), unidade.equals(p.para())));
+            double valor = p.valor() * fator;
+            linhas.add(new Linha(unidade, mensagens.unidade(unidade, valor), ReceitaService.formatarMedida(valor), unidade.equals(p.para())));
         });
 
         String entendido = ReceitaService.formatar(p.valor()) + " " + mensagens.unidade(p.de(), p.valor())
@@ -51,11 +53,9 @@ public class MedidasApiController {
         String aviso = null;
         boolean temMassaEVolume = ConversorUnidades.densidade(p.ingrediente()).isPresent();
         if (linhas.isEmpty()) aviso = mensagens.get("medidas.sem-equivalencia");
-        else if (!temMassaEVolume) aviso = mensagens.get("erro.medidas.precisa-ingrediente");
+        else if (!temMassaEVolume) aviso = p.ingrediente().isEmpty()
+                ? mensagens.get("erro.medidas.precisa-ingrediente")
+                : mensagens.get("medidas.sem-densidade", conteudo.t(p.ingrediente()).toLowerCase(Locale.ROOT));
         return new Resposta(true, entendido, aviso, linhas);
-    }
-
-    private static double arredondar(double v) {
-        return v >= 100 ? Math.round(v) : Math.round(v * 100) / 100.0;
     }
 }

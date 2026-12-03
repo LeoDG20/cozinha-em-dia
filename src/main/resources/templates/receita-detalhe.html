@@ -93,7 +93,7 @@
             <span th:attr="data-qtd=${item.quantidade}" th:text="${T(br.com.cozinhaemdia.service.ReceitaService).formatar(item.quantidade)}">2</span>
             <span th:if="${f.size() == 1}" class="un" th:attr="data-singular=${@mensagens.unidade(item.unidade)},data-plural=${@mensagens.plural(item.unidade)}" th:text="${@mensagens.unidade(item.unidade, item.quantidade)}">unidade</span>
             <select th:if="${f.size() > 1}" class="un-escolha" th:attr="aria-label=#{detalhe.unidade-de(${@conteudo.t(item.ingrediente.nome)})}">
-              <option th:each="e : ${f}" th:value="${e.key}" th:attr="data-fator=${e.value},data-singular=${@mensagens.unidade(e.key)},data-plural=${@mensagens.plural(e.key)}" th:text="${@mensagens.unidade(e.key, item.quantidade * e.value)}">g</option>
+              <option th:each="e : ${f}" th:value="${e.key}" th:attr="data-unidade=${e.key},data-fator=${e.value},data-singular=${@mensagens.unidade(e.key)},data-plural=${@mensagens.plural(e.key)}" th:text="${@mensagens.unidade(e.key, item.quantidade * e.value)}">g</option>
             </select>
           </span>
         </li>
