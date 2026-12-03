@@ -124,7 +124,7 @@
           <span><span th:text="${a.usuario.nome}">Nome</span><small class="muted" th:text="${a.usuario.email}">email</small></span>
         </label>
       </div>
-      <textarea name="mensagem" maxlength="200" th:placeholder="#{detalhe.mensagem-ph}" th:attr="aria-label=#{detalhe.mensagem}"></textarea>
+      <textarea name="mensagem" data-revisar spellcheck="true" maxlength="200" th:placeholder="#{detalhe.mensagem-ph}" th:attr="aria-label=#{detalhe.mensagem}"></textarea>
       <button class="btn btn-primary" type="submit" style="justify-self:start" th:text="#{detalhe.compartilhar-botao}">Compartilhar receita</button>
     </form>
     <p class="muted" th:if="${totalAmigos == 0}"><span th:text="#{detalhe.sem-amigos}">Você ainda não tem amigos adicionados.</span> <a th:href="@{/amigos}" th:text="#{detalhe.add-amigos}">Adicionar amigos</a></p>
@@ -153,7 +153,7 @@
       </li>
     </ul>
     <form class="form-comentario" th:action="@{/receitas/{id}/comentarios(id=${receita.id})}" method="post">
-      <textarea name="texto" maxlength="500" required th:placeholder="#{comentarios.ph}" th:attr="aria-label=#{comentarios.rotulo}"></textarea>
+      <textarea name="texto" data-revisar spellcheck="true" maxlength="500" required th:placeholder="#{comentarios.ph}" th:attr="aria-label=#{comentarios.rotulo}"></textarea>
       <button class="btn btn-primary" type="submit" style="justify-self:start" th:text="#{comentarios.enviar}">Comentar</button>
     </form>
   </section>

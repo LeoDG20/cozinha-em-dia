@@ -484,3 +484,11 @@ table.tabela { width: 100%; border-collapse: collapse; }
 .equivalencia span { font-size: 13px; color: var(--muted); }
 .equivalencia.destaque { border-color: var(--brand); background: var(--brand-soft); }
 @media print { .un-escolha { appearance: none; background: none; border: 0; padding: 0; } }
+
+/* Revisão de textos */
+.revisao:not(:empty) { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin-top: 6px; padding: 8px 10px; border-radius: 8px; background: var(--warn-soft); font-size: 13px; font-weight: 400; }
+.revisao-titulo { font-weight: 600; color: var(--warn); }
+.revisao-item { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.revisao-item s { color: var(--bad); }
+.revisao .chip { padding: 2px 10px; }
+.revisao .link-botao { font-size: 12px; }

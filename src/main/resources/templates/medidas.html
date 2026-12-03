@@ -29,7 +29,7 @@
       <label><span th:text="#{medidas.quantidade}">Quantidade</span><input type="text" name="valor" inputmode="decimal" placeholder="2" th:value="${valor}" required autocomplete="off"></label>
       <label><span th:text="#{medidas.de}">De</span><select name="de"><option th:each="u : ${unidades}" th:value="${u}" th:text="${@mensagens.unidade(u)}" th:selected="${u == de}">xícara</option></select></label>
       <label><span th:text="#{medidas.para}">Para</span><select name="para"><option th:each="u : ${unidades}" th:value="${u}" th:text="${@mensagens.unidade(u)}" th:selected="${u == para}">g</option></select></label>
-      <label class="campo-ingrediente"><span th:text="#{medidas.ingrediente}">Ingrediente</span> <small th:text="#{medidas.ingrediente-dica}">necessário para peso e volume</small><input type="text" name="ingrediente" list="lista-ingredientes" th:value="${ingrediente}" th:placeholder="#{medidas.ingrediente-ph}" autocomplete="off"></label>
+      <label class="campo-ingrediente"><span th:text="#{medidas.ingrediente}">Ingrediente</span> <small th:text="#{medidas.ingrediente-dica}">necessário para peso e volume</small><input type="text" name="ingrediente" list="lista-ingredientes" th:value="${ingrediente}" th:placeholder="#{medidas.ingrediente-ph}" autocomplete="off" class="js-ingrediente"></label>
       <button class="btn btn-primary" type="submit" th:text="#{medidas.converter}">Converter</button>
     </form>
     <datalist id="lista-ingredientes"><option th:each="n : ${sugestoes}" th:value="${@conteudo.t(n)}"></option></datalist>

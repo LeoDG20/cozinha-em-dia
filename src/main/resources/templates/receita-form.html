@@ -18,8 +18,8 @@
     <fieldset class="bloco">
       <legend th:text="#{form.dados}">Dados da receita</legend>
       <div class="campos">
-        <label><span th:text="#{campo.nome}">Nome</span><input type="text" name="nome" th:value="${form.nome()}" th:placeholder="#{form.nome-ph}" maxlength="120" required></label>
-        <label><span th:text="#{form.descricao}">Descrição</span> <span class="opcional" th:text="#{form.opcional}">(opcional)</span><input type="text" name="descricao" th:value="${form.descricao()}" maxlength="500"></label>
+        <label><span th:text="#{campo.nome}">Nome</span><input type="text" name="nome" data-revisar spellcheck="true" th:value="${form.nome()}" th:placeholder="#{form.nome-ph}" maxlength="120" required></label>
+        <label><span th:text="#{form.descricao}">Descrição</span> <span class="opcional" th:text="#{form.opcional}">(opcional)</span><input type="text" name="descricao" data-revisar spellcheck="true" th:value="${form.descricao()}" maxlength="500"></label>
         <div class="duas-colunas">
           <label><span th:text="#{form.tempo}">Tempo de preparo, em minutos</span><input type="number" name="tempoPreparoMin" min="1" th:value="${form.tempo()}"></label>
           <label><span th:text="#{detalhe.porcoes}">Porções</span><input type="number" name="porcoes" min="1" th:value="${form.porcoes()}"></label>
@@ -80,7 +80,7 @@
           <div>
             <input type="hidden" name="etapaChave" th:value="${st.index}">
             <input type="hidden" th:name="${'etapaFotoAtual_' + st.index}" th:value="${e.foto()}">
-            <textarea th:name="${'etapaTexto_' + st.index}" th:text="${e.texto()}" th:placeholder="#{form.etapa-ph}" th:attr="aria-label=#{form.etapa-ph}"></textarea>
+            <textarea data-revisar spellcheck="true" th:name="${'etapaTexto_' + st.index}" th:text="${e.texto()}" th:placeholder="#{form.etapa-ph}" th:attr="aria-label=#{form.etapa-ph}"></textarea>
             <div class="etapa-foto">
               <img th:if="${!e.foto().isEmpty()}" th:src="@{/midia/{nome}(nome=${e.foto()})}" alt="Foto atual da etapa" th:id="${'previa-etapa-' + st.index}">
               <img th:if="${e.foto().isEmpty()}" th:id="${'previa-etapa-' + st.index}" hidden th:alt="#{form.foto-etapa}">
@@ -98,7 +98,7 @@
           <div>
             <input type="hidden" name="etapaChave" value="__CHAVE__">
             <input type="hidden" name="etapaFotoAtual___CHAVE__" value="">
-            <textarea name="etapaTexto___CHAVE__" th:placeholder="#{form.etapa-ph}" th:attr="aria-label=#{form.etapa-ph}"></textarea>
+            <textarea data-revisar spellcheck="true" name="etapaTexto___CHAVE__" th:placeholder="#{form.etapa-ph}" th:attr="aria-label=#{form.etapa-ph}"></textarea>
             <div class="etapa-foto">
               <img id="previa-etapa-__CHAVE__" hidden th:alt="#{form.foto-etapa}">
               <input type="file" name="etapaFoto___CHAVE__" accept="image/jpeg,image/png,image/gif,image/webp" data-previa="previa-etapa-__CHAVE__" data-limite="5242880" th:attr="aria-label=#{form.foto-etapa}">

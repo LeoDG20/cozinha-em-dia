@@ -233,6 +233,80 @@
     if (voltar) voltar.addEventListener('click', function () { atual = base; desenhar(); });
   });
 
+  // Revisão de textos: aponta palavras que parecem erradas abaixo do campo; um clique troca pela sugestão.
+  var ignoradas = {};
+  var esperas = new WeakMap();
+  function painelDeRevisao(campo) {
+    var proximo = campo.nextElementSibling;
+    if (proximo && proximo.classList.contains('revisao')) return proximo;
+    var painel = document.createElement('div');
+    painel.className = 'revisao';
+    painel.setAttribute('aria-live', 'polite');
+    campo.insertAdjacentElement('afterend', painel);
+    return painel;
+  }
+  function trocarPalavra(campo, errada, certa) {
+    var padrao = new RegExp('(^|[^\\p{L}])' + errada + '(?![\\p{L}])', 'u');
+    campo.value = campo.value.replace(padrao, function (_, antes) { return antes + certa; });
+  }
+  function revisar(campo) {
+    var texto = campo.value;
+    var painel = painelDeRevisao(campo);
+    if (texto.trim().length < 4) { painel.textContent = ''; return; }
+    fetch('/api/texto/revisar', {
+      method: 'POST', credentials: 'same-origin',
+      headers: { 'Accept': 'application/json', 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8', 'X-CSRF-TOKEN': (window.TEXTOS || {}).csrf || '' },
+      body: 'texto=' + encodeURIComponent(texto)
+    })
+      .then(function (r) { return r.ok ? r.json() : []; })
+      .then(function (achados) {
+        if (campo.value !== texto) return;
+        painel.textContent = '';
+        achados = achados.filter(function (a) { return !ignoradas[a.palavra.toLowerCase()]; });
+        if (!achados.length) return;
+        var titulo = document.createElement('span');
+        titulo.className = 'revisao-titulo';
+        titulo.textContent = traduzir('revisao');
+        painel.appendChild(titulo);
+        achados.forEach(function (achado) {
+          var grupo = document.createElement('span');
+          grupo.className = 'revisao-item';
+          var errada = document.createElement('s');
+          errada.textContent = achado.palavra;
+          grupo.appendChild(errada);
+          achado.sugestoes.forEach(function (sugestao) {
+            var botao = document.createElement('button');
+            botao.type = 'button';
+            botao.className = 'chip';
+            botao.textContent = sugestao;
+            botao.addEventListener('click', function () {
+              trocarPalavra(campo, achado.palavra, sugestao);
+              revisar(campo);
+            });
+            grupo.appendChild(botao);
+          });
+          var ignorar = document.createElement('button');
+          ignorar.type = 'button';
+          ignorar.className = 'link-botao';
+          ignorar.textContent = traduzir('ignorar');
+          ignorar.addEventListener('click', function () {
+            ignoradas[achado.palavra.toLowerCase()] = true;
+            grupo.remove();
+            if (!painel.querySelector('.revisao-item')) painel.textContent = '';
+          });
+          grupo.appendChild(ignorar);
+          painel.appendChild(grupo);
+        });
+      })
+      .catch(function () { /* a revisão é um auxílio; sem ela o formulário funciona normalmente */ });
+  }
+  document.addEventListener('input', function (e) {
+    var campo = e.target;
+    if (!campo.matches || !campo.matches('[data-revisar]')) return;
+    clearTimeout(esperas.get(campo));
+    esperas.set(campo, setTimeout(function () { revisar(campo); }, 700));
+  });
+
   // Despensa: ao trocar a unidade de um item, converte a quantidade quando existe equivalência.
   document.querySelectorAll('select.converte-quantidade').forEach(function (escolha) {
     var anterior = escolha.options[escolha.selectedIndex];

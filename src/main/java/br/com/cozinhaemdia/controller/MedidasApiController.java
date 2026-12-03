@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 
 /** Conversão em tempo real, em JSON, usada pela página de medidas enquanto a pessoa digita. */
@@ -46,7 +47,7 @@ public class MedidasApiController {
         });
 
         String entendido = ReceitaService.formatar(p.valor()) + " " + mensagens.unidade(p.de(), p.valor())
-                + (p.ingrediente().isEmpty() ? "" : " " + mensagens.get("medidas.de-ingrediente", conteudo.t(p.ingrediente())));
+                + (p.ingrediente().isEmpty() ? "" : " " + mensagens.get("medidas.de-ingrediente", conteudo.t(p.ingrediente()).toLowerCase(Locale.ROOT)));
         String aviso = null;
         boolean temMassaEVolume = ConversorUnidades.densidade(p.ingrediente()).isPresent();
         if (linhas.isEmpty()) aviso = mensagens.get("medidas.sem-equivalencia");
