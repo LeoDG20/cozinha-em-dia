@@ -17,6 +17,12 @@
 
   <div class="alerta sucesso" th:if="${sucesso}" th:text="${sucesso}"></div>
 
+  <div class="numeros">
+    <a class="numero" th:classappend="${qtdDisponiveis > 0} ? 'destaque-ok'" th:href="@{/receitas(situacao='disponivel')}"><b th:text="${qtdDisponiveis}">0</b><span th:text="#{dash.stat-prontas}">prontas para fazer</span></a>
+    <a class="numero" th:href="@{/despensa}"><b th:text="${qtdItens}">0</b><span th:text="#{dash.stat-despensa}">itens na despensa</span></a>
+    <a class="numero" th:href="@{/receitas}"><b th:text="${qtdReceitas}">0</b><span th:text="#{dash.stat-receitas}">receitas cadastradas</span></a>
+  </div>
+
   <section class="destaque" th:if="${!#lists.isEmpty(destaques)}" th:with="d=${destaques[0]}">
     <a class="destaque-foto" th:href="@{/receitas/{id}(id=${d.receita.id})}" th:attr="aria-label=#{cartao.abrir(${@conteudo.t(d.receita.nome)})}" tabindex="-1">
       <img th:if="${d.receita.capaUrl != null}" th:src="${d.receita.capaUrl}" alt="">
@@ -47,11 +53,6 @@
 
   <div class="vazio" th:if="${#lists.isEmpty(destaques)}"><h2 th:text="#{receitas.vazio.titulo}">Nenhuma receita cadastrada</h2><p th:text="#{dash.vazio.texto}">Cadastre uma receita para compará-la com a despensa.</p><a class="btn btn-primary" th:href="@{/receitas/nova}" th:text="#{receitas.vazio.cadastrar}">Cadastrar receita</a></div>
 
-  <p class="linha-resumo" th:if="${!#lists.isEmpty(destaques)}">
-    <span th:text="#{dash.resumo-itens(${qtdItens})}">13 ingredientes na despensa</span> ·
-    <span th:text="#{receitas.contagem(${qtdReceitas})}">17 receitas</span> ·
-    <a th:href="@{/despensa}" th:text="#{dash.abrir-despensa}">Abrir despensa</a>
-  </p>
 </main>
 </body>
 </html>
