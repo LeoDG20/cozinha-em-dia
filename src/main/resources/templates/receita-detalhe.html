@@ -1,6 +1,6 @@
 <!doctype html>
 <html th:lang="${#locale.toLanguageTag()}" lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
-<head><th:block th:replace="~{fragments/head :: head(${receita.nome})}"></th:block></head>
+<head><th:block th:replace="~{fragments/head :: head(${@conteudo.t(receita.nome)})}"></th:block></head>
 <body>
 <th:block th:replace="~{fragments/header :: header}"></th:block>
 <main class="page">
@@ -11,14 +11,14 @@
 
   <section class="receita-topo">
     <div class="receita-foto">
-      <img th:if="${receita.capaUrl != null}" th:src="${receita.capaUrl}" th:alt="${'Foto de ' + receita.nome}">
+      <img th:if="${receita.capaUrl != null}" th:src="${receita.capaUrl}" th:alt="#{detalhe.foto-de(${@conteudo.t(receita.nome)})}">
       <span class="sem-foto" th:if="${receita.capaUrl == null}"><svg class="i"><use href="#i-prato"/></svg></span>
     </div>
     <div class="receita-info">
-      <p class="sobrelinha" th:text="${dono} ? #{detalhe.minha} : #{detalhe.compartilhada-por(${receita.usuario.nome})}">Receita</p>
-      <h1 th:text="${receita.nome}">Nome da receita</h1>
-      <p class="origem" th:if="${receita.adaptada}" th:text="#{detalhe.versao-adaptada(${receita.origemNome})}">Adaptada de</p>
-      <p class="muted" th:if="${receita.descricao != null && !receita.descricao.isBlank()}" th:text="${receita.descricao}">Descrição</p>
+      <p class="sobrelinha" th:text="${dono} ? #{detalhe.minha} : #{detalhe.compartilhada-por(${@conteudo.t(receita.usuario.nome)})}">Receita</p>
+      <h1 th:text="${@conteudo.t(receita.nome)}">Nome da receita</h1>
+      <p class="origem" th:if="${receita.adaptada}" th:text="#{detalhe.versao-adaptada(${@conteudo.t(receita.origemNome)})}">Adaptada de</p>
+      <p class="muted" th:if="${receita.descricao != null && !receita.descricao.isBlank()}" th:text="${@conteudo.t(receita.descricao)}">Descrição</p>
 
       <div class="receita-meta">
         <div><span th:text="#{detalhe.preparo}">Preparo</span><b th:text="${receita.tempoPreparoMin != null} ? #{unidade.min(${receita.tempoPreparoMin})} : '-'">25 min</b></div>
@@ -29,7 +29,7 @@
       <div class="situacao-caixa" th:classappend="${analise.status.classe}">
         <strong th:text="${#messages.msg('detalhe.situacao.' + analise.status.classe)}">Situação</strong>
         <span class="muted" th:if="${analise.status.classe == 'available'}" th:text="#{detalhe.cobre}">As quantidades da despensa cobrem toda a receita.</span>
-        <div class="faltam" th:if="${!#lists.isEmpty(analise.faltantes)}"><span th:each="f : ${analise.faltantes}"><span th:text="${f.nome}">Ovo</span><b th:text="${T(br.com.cozinhaemdia.service.ReceitaService).formatar(f.quantidadeFaltante) + ' ' + @mensagens.unidade(f.unidade)}">2 un</b></span></div>
+        <div class="faltam" th:if="${!#lists.isEmpty(analise.faltantes)}"><span th:each="f : ${analise.faltantes}"><span th:text="${@conteudo.t(f.nome)}">Ovo</span><b th:text="${T(br.com.cozinhaemdia.service.ReceitaService).formatar(f.quantidadeFaltante) + ' ' + @mensagens.unidade(f.unidade, f.quantidadeFaltante)}">2 un</b></span></div>
       </div>
 
       <div class="compartilhada-com" th:if="${dono && !#lists.isEmpty(destinatarios)}">
@@ -52,11 +52,11 @@
         <form class="adaptar-corpo" th:action="@{/receitas/{id}/adaptar(id=${receita.id})}" method="post">
           <p th:text="#{detalhe.adaptar-texto}">Cria uma cópia completa.</p>
           <label><span th:text="#{detalhe.adaptar-nome}">Nome da nova versão</span>
-            <span class="linha"><input type="text" name="nome" maxlength="120" required th:value="#{detalhe.adaptada-sufixo(${receita.nome})}"><button class="btn btn-primary" type="submit" th:text="#{detalhe.criar-versao}">Criar versão</button></span>
+            <span class="linha"><input type="text" name="nome" maxlength="120" required th:value="#{detalhe.adaptada-sufixo(${@conteudo.t(receita.nome)})}"><button class="btn btn-primary" type="submit" th:text="#{detalhe.criar-versao}">Criar versão</button></span>
           </label>
         </form>
       </details>
-      <p class="nota-recebida" th:if="${!dono && recebido != null && recebido.mensagem != null}">“<span th:text="${recebido.mensagem}">Mensagem</span>” <b th:text="#{detalhe.por(${receita.usuario.nome})}"></b></p>
+      <p class="nota-recebida" th:if="${!dono && recebido != null && recebido.mensagem != null}">“<span th:text="${recebido.mensagem}">Mensagem</span>” <b th:text="#{detalhe.por(${@conteudo.t(receita.usuario.nome)})}"></b></p>
     </div>
   </section>
 
@@ -81,7 +81,7 @@
         <li th:each="item : ${itens}">
           <label>
             <input type="checkbox">
-            <span class="nome-ing" th:text="${item.ingrediente.nome}">Ingrediente</span>
+            <span class="nome-ing" th:text="${@conteudo.t(item.ingrediente.nome)}">Ingrediente</span>
           </label>
           <span class="falta-tag" th:if="${#lists.contains(analise.faltantes.![nome], item.ingrediente.nome)}" th:text="#{detalhe.falta}">falta</span>
           <span class="qtd"><span th:attr="data-qtd=${item.quantidade}" th:text="${T(br.com.cozinhaemdia.service.ReceitaService).formatar(item.quantidade)}">2</span> <span th:text="${@mensagens.unidade(item.unidade)}">unidade</span></span>
@@ -95,7 +95,7 @@
         <li class="passo" th:each="p : ${passos}">
           <span class="passo-num" th:text="${p.ordem}">1</span>
           <div>
-            <p th:text="${p.texto}">Misture os ingredientes.</p>
+            <p th:text="${@conteudo.t(p.texto)}">Misture os ingredientes.</p>
             <img th:if="${p.foto != null}" th:src="@{/midia/{nome}(nome=${p.foto})}" th:alt="#{detalhe.foto-etapa(${p.ordem})}" data-ampliar loading="lazy">
           </div>
         </li>

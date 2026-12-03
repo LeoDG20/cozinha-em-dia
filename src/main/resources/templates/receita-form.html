@@ -8,7 +8,7 @@
   <div class="page-head">
     <div>
       <h1 th:text="${edicao} ? #{form.editar} : #{receitas.nova}">Nova receita</h1>
-      <p class="muted" th:if="${edicao && receita.adaptada}" th:text="#{form.adaptada(${receita.origemNome})}">Adaptada</p>
+      <p class="muted" th:if="${edicao && receita.adaptada}" th:text="#{form.adaptada(${@conteudo.t(receita.origemNome)})}">Adaptada</p>
     </div>
   </div>
   <div class="alerta sucesso" th:if="${sucesso}" th:text="${sucesso}"></div>
@@ -52,14 +52,14 @@
       <legend th:text="#{detalhe.ingredientes}">Ingredientes</legend>
       <div id="lista-ingredientes-form">
         <div class="linha-ingrediente" data-linha th:each="l : ${linhasIngredientes}">
-          <div class="campo-nome"><input type="text" name="ingNome" th:value="${l.nome()}" class="js-ingrediente" list="lista-ingredientes" autocomplete="off" th:placeholder="#{form.ingrediente-ph}" th:attr="aria-label=#{form.ingrediente-ph}"></div>
+          <div class="campo-nome"><input type="text" name="ingNome" th:value="${@conteudo.t(l.nome())}" class="js-ingrediente" list="lista-ingredientes" autocomplete="off" th:placeholder="#{form.ingrediente-ph}" th:attr="aria-label=#{form.ingrediente-ph}"></div>
           <input type="text" name="ingQtd" th:value="${l.quantidade()}" inputmode="decimal" th:placeholder="#{form.qtd-ph}" th:attr="aria-label=#{despensa.quantidade}">
           <input type="text" name="ingUn" th:value="${l.unidade()}" list="lista-unidades" th:placeholder="#{form.unidade-ph}" th:attr="aria-label=#{form.unidade-ph}">
           <button class="btn-remover" type="button" data-remover-linha th:title="#{form.remover-ingrediente}" th:attr="aria-label=#{form.remover-ingrediente}">×</button>
         </div>
       </div>
       <button class="btn-adicionar" type="button" data-adicionar data-lista="lista-ingredientes-form" data-modelo="modelo-ingrediente" th:text="#{form.add-ingrediente}">Adicionar ingrediente</button>
-      <datalist id="lista-ingredientes"><option th:each="s : ${sugestoes}" th:value="${s}"></option></datalist>
+      <datalist id="lista-ingredientes"><option th:each="s : ${sugestoes}" th:value="${@conteudo.t(s)}"></option></datalist>
       <datalist id="lista-unidades"><option value="g"><option value="kg"><option value="ml"><option value="l"><option value="unidade"><option value="colher"><option value="colher de chá"><option value="xícara"><option value="dente"></datalist>
       <template id="modelo-ingrediente">
         <div class="linha-ingrediente" data-linha>

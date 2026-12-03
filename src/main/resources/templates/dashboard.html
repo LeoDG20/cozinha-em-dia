@@ -6,7 +6,7 @@
 <main class="page">
   <div class="page-head">
     <div>
-      <h1 th:text="#{dash.ola(${nome})}">Olá, nome</h1>
+      <h1 th:text="#{dash.ola(${@conteudo.t(nome)})}">Olá, nome</h1>
       <p class="muted" th:if="${qtdDisponiveis > 0}" th:text="#{dash.prontas(${qtdDisponiveis})}">Receitas prontas.</p>
       <p class="muted" th:if="${qtdDisponiveis == 0}" th:text="#{dash.nenhuma-pronta}">Nenhuma receita está completa com a despensa atual.</p>
     </div>
@@ -18,19 +18,19 @@
   <div class="alerta sucesso" th:if="${sucesso}" th:text="${sucesso}"></div>
 
   <section class="destaque" th:if="${!#lists.isEmpty(destaques)}" th:with="d=${destaques[0]}">
-    <a class="destaque-foto" th:href="@{/receitas/{id}(id=${d.receita.id})}" th:attr="aria-label=#{cartao.abrir(${d.receita.nome})}" tabindex="-1">
+    <a class="destaque-foto" th:href="@{/receitas/{id}(id=${d.receita.id})}" th:attr="aria-label=#{cartao.abrir(${@conteudo.t(d.receita.nome)})}" tabindex="-1">
       <img th:if="${d.receita.capaUrl != null}" th:src="${d.receita.capaUrl}" alt="">
       <span class="sem-foto" th:if="${d.receita.capaUrl == null}"><svg class="i"><use href="#i-prato"/></svg></span>
     </a>
     <div class="destaque-texto">
       <p class="sobrelinha" th:text="${d.status.classe == 'available'} ? #{dash.pronta-agora} : #{dash.mais-proxima}">Pronta para fazer agora</p>
-      <h2><a th:href="@{/receitas/{id}(id=${d.receita.id})}" th:text="${d.receita.nome}">Nome da receita</a></h2>
-      <p class="descricao" th:if="${d.receita.descricao != null && !d.receita.descricao.isBlank()}" th:text="${d.receita.descricao}">Descrição</p>
+      <h2><a th:href="@{/receitas/{id}(id=${d.receita.id})}" th:text="${@conteudo.t(d.receita.nome)}">Nome da receita</a></h2>
+      <p class="descricao" th:if="${d.receita.descricao != null && !d.receita.descricao.isBlank()}" th:text="${@conteudo.t(d.receita.descricao)}">Descrição</p>
       <p class="meta">
         <span th:if="${d.receita.tempoPreparoMin != null}"><svg class="i"><use href="#i-relogio"/></svg><span th:text="#{unidade.min(${d.receita.tempoPreparoMin})}">20 min</span></span>
         <span th:if="${d.receita.porcoes != null}"><svg class="i"><use href="#i-pessoas"/></svg><span th:text="#{porcoes.n(${d.receita.porcoes})}">2 porções</span></span>
       </p>
-      <p class="faltam-linha" th:if="${!#lists.isEmpty(d.faltantes)}" th:text="${d.faltantes.size() > 1} ? #{cartao.falta-mais(${d.faltantes[0].nome}, ${d.faltantes.size() - 1})} : #{cartao.falta(${d.faltantes[0].nome})}">Falta: ingrediente</p>
+      <p class="faltam-linha" th:if="${!#lists.isEmpty(d.faltantes)}" th:text="${d.faltantes.size() > 1} ? #{cartao.falta-mais(${@conteudo.t(d.faltantes[0].nome)}, ${d.faltantes.size() - 1})} : #{cartao.falta(${@conteudo.t(d.faltantes[0].nome)})}">Falta: ingrediente</p>
       <div class="acoes">
         <a class="btn btn-primary" th:href="@{/receitas/{id}(id=${d.receita.id})}" th:text="#{dash.ver}">Ver receita</a>
         <a class="btn btn-secondary" th:if="${d.status.classe != 'available'}" th:href="@{/mercado(f=1,receitas=${d.receita.id})}" th:text="#{mercado.titulo}">Lista de mercado</a>

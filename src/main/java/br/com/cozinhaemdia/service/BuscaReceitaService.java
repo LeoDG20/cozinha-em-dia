@@ -57,21 +57,31 @@ public class BuscaReceitaService {
     }
 
     private boolean corresponde(String consulta, Receita receita) {
-        if (CorretorIngredientes.correspondeBusca(consulta, receita.getNome())) return true;
-        if (receita.getDescricao() != null && CorretorIngredientes.correspondeBusca(consulta, receita.getDescricao())) return true;
+        if (casa(consulta, receita.getNome())) return true;
+        if (receita.getDescricao() != null && casa(consulta, receita.getDescricao())) return true;
         for (ReceitaIngrediente item : receitas.ingredientesDaReceita(receita.getId()))
-            if (CorretorIngredientes.correspondeBusca(consulta, item.getIngrediente().getNome())) return true;
+            if (casa(consulta, item.getIngrediente().getNome())) return true;
         return false;
+    }
+
+    /** Procura no texto cadastrado e na tradução dele, para que a busca funcione nos dois idiomas. */
+    private static boolean casa(String consulta, String texto) {
+        return CorretorIngredientes.correspondeBusca(consulta, texto)
+                || DicionarioConteudo.emIngles(texto).map(t -> CorretorIngredientes.correspondeBusca(consulta, t)).orElse(false);
+    }
+
+    private static String noIdioma(String texto) {
+        return TradutorConteudo.emIngles() ? DicionarioConteudo.emIngles(texto).orElse(texto) : texto;
     }
 
     /** Nomes de receitas e de ingredientes parecidos com o termo que não trouxe resultado. */
     private List<String> sugestoes(String consulta, List<AnaliseReceita> todas) {
         List<String> candidatos = new ArrayList<>();
-        for (AnaliseReceita a : todas) candidatos.add(a.getReceita().getNome());
-        candidatos.addAll(corretor.nomesConhecidos());
+        for (AnaliseReceita a : todas) candidatos.add(noIdioma(a.getReceita().getNome()));
+        for (String nome : corretor.nomesConhecidos()) candidatos.add(noIdioma(nome));
         List<String> sugestoes = new ArrayList<>();
         CorretorIngredientes.Correcao c = corretor.corrigir(consulta);
-        if (c.alterado()) sugestoes.add(c.corrigido());
+        if (c.alterado()) sugestoes.add(noIdioma(c.corrigido()));
         for (String nome : CorretorIngredientes.maisParecidos(consulta, candidatos, 4)) if (!sugestoes.contains(nome)) sugestoes.add(nome);
         return sugestoes.subList(0, Math.min(4, sugestoes.size()));
     }

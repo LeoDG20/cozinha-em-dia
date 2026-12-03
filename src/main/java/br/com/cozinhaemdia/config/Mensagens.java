@@ -22,9 +22,25 @@ public class Mensagens {
     /** Nome da unidade (guardada sempre em português) no idioma atual; sem tradução, devolve a própria unidade. */
     public String unidade(String unidade) {
         if (unidade == null) return "";
-        String chave = "unidade." + java.text.Normalizer.normalize(unidade.trim().toLowerCase(), java.text.Normalizer.Form.NFD)
+        return origem.getMessage(chaveUnidade(unidade), null, unidade, LocaleContextHolder.getLocale());
+    }
+
+    /** Como {@link #unidade(String)}, no plural quando a quantidade passa de um ("2 xícaras", "3 cloves"). */
+    public String unidade(String unidade, Double quantidade) {
+        if (unidade == null) return "";
+        if (quantidade == null || quantidade <= 1.00001) return unidade(unidade);
+        return plural(unidade);
+    }
+
+    /** Nome da unidade no plural; unidades sem plural próprio (g, ml) ficam iguais. */
+    public String plural(String unidade) {
+        if (unidade == null) return "";
+        return origem.getMessage(chaveUnidade(unidade) + ".plural", null, unidade(unidade), LocaleContextHolder.getLocale());
+    }
+
+    private static String chaveUnidade(String unidade) {
+        return "unidade." + java.text.Normalizer.normalize(unidade.trim().toLowerCase(), java.text.Normalizer.Form.NFD)
                 .replaceAll("\\p{M}", "").replace(' ', '-');
-        return origem.getMessage(chave, null, unidade, LocaleContextHolder.getLocale());
     }
 
     /** Texto de uma exceção: traduzido quando ela traz um código, o texto original nos demais casos. */

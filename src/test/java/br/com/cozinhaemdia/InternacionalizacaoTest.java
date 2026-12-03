@@ -174,4 +174,22 @@ class InternacionalizacaoTest {
                         .with(csrf()).cookie(idioma("en")))
                 .andExpect(content().string(containsString("valid e-mail")));
     }
+
+    @Test
+    void semCookieOIdiomaSegueONavegador() throws Exception {
+        mvc.perform(get("/login").header("Accept-Language", "en-US,en;q=0.9"))
+                .andExpect(content().string(containsString("Sign up")));
+        mvc.perform(get("/login").header("Accept-Language", "fr-FR"))
+                .andExpect(content().string(containsString("Cadastre-se")));
+    }
+
+    @Test
+    void ingredienteDigitadoEmInglesEhGravadoEmPortuguesEExibidoNoIdiomaDaPagina() throws Exception {
+        mvc.perform(post("/despensa").param("nome", "wheat flour").param("quantidade", "2").param("unidade", "xícara")
+                .with(csrf()).with(logado()).cookie(idioma("en"))).andExpect(status().is3xxRedirection());
+        mvc.perform(get("/despensa").with(logado()).cookie(idioma("en")))
+                .andExpect(content().string(containsString("class=\"nome-item\">Wheat flour<")));
+        mvc.perform(get("/despensa").with(logado()).cookie(idioma("pt-BR")))
+                .andExpect(content().string(containsString("class=\"nome-item\">Farinha de trigo<")));
+    }
 }

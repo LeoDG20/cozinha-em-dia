@@ -27,9 +27,9 @@
             <img th:if="${item.receita.capaUrl != null}" th:src="${item.receita.capaUrl}" alt="" loading="lazy">
           </a>
           <div>
-            <h3><a th:href="@{/receitas/{id}(id=${item.receita.id})}" th:text="${item.receita.nome}">Receita</a></h3>
+            <h3><a th:href="@{/receitas/{id}(id=${item.receita.id})}" th:text="${@conteudo.t(item.receita.nome)}">Receita</a></h3>
             <p class="info"><span th:text="${item.receita.tempoPreparoMin != null ? #messages.msg('unidade.min', item.receita.tempoPreparoMin) : ''}">20 min</span> · <span th:text="#{disp.suficientes(${item.itensOk}, ${item.totalItens})}">3 de 4</span></p>
-            <p class="falta-linha" th:if="${!#lists.isEmpty(item.faltantes)}"><span th:text="#{disp.falta}">Falta:</span> <span th:each="f, st : ${item.faltantes}"><span th:text="${f.nome}">Ovo</span> (<span th:text="${T(br.com.cozinhaemdia.service.ReceitaService).formatar(f.quantidadeFaltante) + ' ' + @mensagens.unidade(f.unidade)}">2 un</span>)<span th:if="${!st.last}">, </span></span></p>
+            <p class="falta-linha" th:if="${!#lists.isEmpty(item.faltantes)}"><span th:text="#{disp.falta}">Falta:</span> <span th:each="f, st : ${item.faltantes}"><span th:text="${@conteudo.t(f.nome)}">Ovo</span> (<span th:text="${T(br.com.cozinhaemdia.service.ReceitaService).formatar(f.quantidadeFaltante) + ' ' + @mensagens.unidade(f.unidade, f.quantidadeFaltante)}">2 un</span>)<span th:if="${!st.last}">, </span></span></p>
           </div>
           <a class="btn btn-secondary btn-sm" th:href="@{/receitas/{id}(id=${item.receita.id})}" th:text="#{compartilhadas.ver}">Ver receita</a>
         </article>

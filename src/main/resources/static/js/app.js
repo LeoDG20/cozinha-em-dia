@@ -185,7 +185,7 @@
     var base = parseFloat(caixaEscala.getAttribute('data-base')) || 1;
     var atual = base;
     var saida = caixaEscala.querySelector('output');
-    var formato = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 2 });
+    var formato = new Intl.NumberFormat(document.documentElement.lang || 'pt-BR', { maximumFractionDigits: 2 });
     function desenhar() {
       saida.textContent = atual;
       document.querySelectorAll('[data-qtd]').forEach(function (el) {

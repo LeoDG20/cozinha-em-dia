@@ -28,7 +28,7 @@
           <label><span th:text="#{despensa.unidade}">Unidade</span><select name="unidade" required><option th:each="u : ${unidades}" th:value="${u}" th:text="${@mensagens.unidade(u)}">g</option></select></label>
           <button class="btn btn-primary" type="submit" th:text="#{despensa.adicionar}">Adicionar</button>
         </form>
-        <datalist id="lista-ingredientes"><option th:each="n : ${sugestoes}" th:value="${n}"></option></datalist>
+        <datalist id="lista-ingredientes"><option th:each="n : ${sugestoes}" th:value="${@conteudo.t(n)}"></option></datalist>
         <p class="muted" style="margin-top:10px;font-size:13px" th:text="#{despensa.nota}">Quantidades de um item que já existe são somadas. Xícara e colher também valem.</p>
       </section>
 
@@ -40,8 +40,8 @@
         <table class="tabela" id="tabela-despensa">
           <thead><tr><th th:text="#{despensa.col-ingrediente}">Ingrediente</th><th th:text="#{despensa.col-quantidade}">Quantidade</th><th th:text="#{despensa.col-uso}">Uso</th><th></th></tr></thead>
           <tbody>
-            <tr th:each="item : ${itens}" th:attr="data-texto=${item.ingrediente.nome}">
-              <td class="nome-item" th:text="${item.ingrediente.nome}">Arroz</td>
+            <tr th:each="item : ${itens}" th:attr="data-texto=${item.ingrediente.nome + ' ' + @conteudo.t(item.ingrediente.nome)}">
+              <td class="nome-item" th:text="${@conteudo.t(item.ingrediente.nome)}">Arroz</td>
               <td>
                 <form class="edicao-inline" th:action="@{/despensa/editar}" method="post">
                   <input type="hidden" name="itemId" th:value="${item.id}">

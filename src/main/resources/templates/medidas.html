@@ -19,7 +19,7 @@
       <label class="campo-ingrediente"><span th:text="#{medidas.ingrediente}">Ingrediente</span> <small th:text="#{medidas.ingrediente-dica}">necessário para peso e volume</small><input type="text" name="ingrediente" list="lista-ingredientes" th:value="${ingrediente}" th:placeholder="#{medidas.ingrediente-ph}" autocomplete="off"></label>
       <button class="btn btn-primary" type="submit" th:text="#{medidas.converter}">Converter</button>
     </form>
-    <datalist id="lista-ingredientes"><option th:each="n : ${sugestoes}" th:value="${n}"></option></datalist>
+    <datalist id="lista-ingredientes"><option th:each="n : ${sugestoes}" th:value="${@conteudo.t(n)}"></option></datalist>
 
     <div class="resultado-conversao" th:if="${resultado != null && resultado.ok}">
       <strong th:text="${resultado.texto}">2 xícara de Farinha de trigo = 240 g</strong>

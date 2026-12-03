@@ -25,7 +25,9 @@ public class InternacionalizacaoConfig implements WebMvcConfigurer {
     @Bean
     public LocaleResolver localeResolver() {
         CookieLocaleResolver resolver = new CookieLocaleResolver("idioma");
-        resolver.setDefaultLocale(PORTUGUES);
+        // Sem escolha guardada, segue o idioma do navegador: inglês para quem prefere inglês, português nos demais casos.
+        resolver.setDefaultLocaleFunction(pedido -> pedido.getHeader("Accept-Language") != null
+                && INGLES.getLanguage().equals(pedido.getLocale().getLanguage()) ? INGLES : PORTUGUES);
         resolver.setCookieMaxAge(Duration.ofDays(365));
         resolver.setCookiePath("/");
         return resolver;

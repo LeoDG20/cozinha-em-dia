@@ -18,6 +18,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 
 /**
@@ -67,6 +68,14 @@ public class CorretorIngredientes {
         Map<String, String> conhecidos = mapaConhecidos();
         String chave = normalizar(original);
         if (conhecidos.containsKey(chave)) return new Correcao(original, conhecidos.get(chave), false);
+
+        // Nome digitado em inglês: grava o equivalente em português ("rice" vira "Arroz").
+        Optional<String> doIngles = DicionarioConteudo.ingredienteEmPortugues(original);
+        if (doIngles.isPresent()) return new Correcao(original, doIngles.get(), false);
+        if (TradutorConteudo.emIngles()) {
+            Optional<String> parecido = unicoParecidoEmIngles(chave);
+            if (parecido.isPresent()) return new Correcao(original, DicionarioConteudo.ingredienteEmPortugues(parecido.get()).orElseThrow(), true);
+        }
 
         Map<String, Integer> pesos = new LinkedHashMap<>();
         Map<String, String> palavras = mapaPalavras(conhecidos.values(), pesos);
@@ -143,6 +152,7 @@ public class CorretorIngredientes {
     public Verificacao verificar(String digitado) {
         String original = digitado == null ? "" : digitado.trim().replaceAll("\\s+", " ");
         if (original.isEmpty()) return new Verificacao(original, true, original, false, List.of());
+        if (TradutorConteudo.emIngles()) return verificarEmIngles(original);
         Correcao c = corrigir(original);
         if (mapaConhecidos().containsKey(normalizar(original))) return new Verificacao(original, true, c.corrigido(), false, List.of());
         List<String> alternativas = new ArrayList<>();
@@ -150,6 +160,26 @@ public class CorretorIngredientes {
         for (String nome : parecidos(original, nomesConhecidos(), 5))
             if (!alternativas.contains(nome)) alternativas.add(nome);
         return new Verificacao(original, false, c.corrigido(), c.alterado(), alternativas.subList(0, Math.min(4, alternativas.size())));
+    }
+
+    /** Verificação com a interface em inglês: as sugestões são nomes em inglês. */
+    private Verificacao verificarEmIngles(String original) {
+        List<String> ingles = DicionarioConteudo.ingredientesEmIngles();
+        boolean conhecido = DicionarioConteudo.ingredienteEmPortugues(original).isPresent() || mapaConhecidos().containsKey(normalizar(original));
+        if (conhecido) return new Verificacao(original, true, original, false, List.of());
+        Optional<String> unico = unicoParecidoEmIngles(normalizar(original));
+        List<String> alternativas = new ArrayList<>();
+        unico.ifPresent(alternativas::add);
+        for (String nome : parecidos(original, ingles, 5)) if (!alternativas.contains(nome)) alternativas.add(nome);
+        return new Verificacao(original, false, unico.orElse(original), unico.isPresent(), alternativas.subList(0, Math.min(4, alternativas.size())));
+    }
+
+    /** O único ingrediente em inglês a um erro de digitação do texto; vazio quando não há ou há mais de um. */
+    private static Optional<String> unicoParecidoEmIngles(String chave) {
+        if (chave.length() <= 3) return Optional.empty();
+        List<String> proximos = DicionarioConteudo.ingredientesEmIngles().stream()
+                .filter(n -> distancia(chave, normalizar(n)) == 1).toList();
+        return proximos.size() == 1 ? Optional.of(proximos.get(0)) : Optional.empty();
     }
 
     /** Entre os textos candidatos, os que mais se parecem com o termo digitado (por escrita e som), do mais ao menos parecido. */

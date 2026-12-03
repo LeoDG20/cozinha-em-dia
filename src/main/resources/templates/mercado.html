@@ -22,7 +22,7 @@
         <p class="muted" th:if="${#lists.isEmpty(analises)}" th:text="#{mercado.sem-receitas}">Você ainda não tem receitas cadastradas.</p>
         <label class="opcao" th:each="a : ${analises}">
           <input type="checkbox" name="receitas" th:value="${a.receita.id}" th:checked="${escolhidas.contains(a.receita.id)}">
-          <span><span th:text="${a.receita.nome}">Receita</span><small th:class="${'situacao-texto ' + a.status.classe}" th:text="${#messages.msg('status.' + a.status.classe)}">Pode preparar</small></span>
+          <span><span th:text="${@conteudo.t(a.receita.nome)}">Receita</span><small th:class="${'situacao-texto ' + a.status.classe}" th:text="${#messages.msg('status.' + a.status.classe)}">Pode preparar</small></span>
         </label>
         <noscript><button class="btn btn-secondary btn-sm" type="submit" th:text="#{mercado.atualizar}">Atualizar lista</button></noscript>
       </form>
@@ -37,10 +37,10 @@
       <form th:action="@{/mercado/comprar}" method="post" th:if="${!#lists.isEmpty(compras)}">
         <input type="hidden" name="receitas" th:each="id : ${escolhidas}" th:value="${id}">
         <ul id="lista-compras" class="itens-mercado">
-          <li th:each="c : ${compras}" th:with="qtd=${T(br.com.cozinhaemdia.service.ReceitaService).formatar(c.quantidade) + ' ' + @mensagens.unidade(c.unidade)}" th:attr="data-linha-texto=#{mercado.linha(${qtd},${c.nome})}">
+          <li th:each="c : ${compras}" th:with="qtd=${T(br.com.cozinhaemdia.service.ReceitaService).formatar(c.quantidade) + ' ' + @mensagens.unidade(c.unidade, c.quantidade)}" th:attr="data-linha-texto=#{mercado.linha(${qtd},${@conteudo.t(c.nome)})}">
             <label>
               <input type="checkbox" name="item" th:value="${c.valorFormulario()}">
-              <span class="nome-compra"><span th:text="${c.nome}">Ovo</span><small th:text="#{mercado.para(${#strings.listJoin(c.receitas, ', ')})}">Omelete</small></span>
+              <span class="nome-compra"><span th:text="${@conteudo.t(c.nome)}">Ovo</span><small th:text="#{mercado.para(${@conteudo.lista(c.receitas)})}">Omelete</small></span>
               <span class="qtd" th:text="${qtd}">3 unidade</span>
             </label>
           </li>
