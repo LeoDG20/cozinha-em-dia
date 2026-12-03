@@ -63,7 +63,7 @@ class AutenticacaoTest {
 
     @Test
     void cadastroAutenticaOUsuarioELogoutEncerraASessao() throws Exception {
-        MvcResult r = mvc.perform(post("/cadastro").param("nome", "Maria").param("email", "maria@teste.com")
+        MvcResult r = mvc.perform(post("/cadastro").param("nome", "Fulana").param("email", "fulana@teste.com")
                 .param("senha", "segredo1").param("confirmarSenha", "segredo1").with(csrf()))
             .andExpect(status().is3xxRedirection()).andExpect(redirectedUrl("/")).andReturn();
         MockHttpSession sessao = (MockHttpSession) r.getRequest().getSession(false);
@@ -71,7 +71,7 @@ class AutenticacaoTest {
         mvc.perform(post("/logout").session(sessao).with(csrf())).andExpect(status().is3xxRedirection()).andExpect(redirectedUrl("/login?saiu"));
         mvc.perform(get("/despensa").session(sessao)).andExpect(status().is3xxRedirection());
         // a conta criada também deve conseguir autenticar-se pelo formulário de login
-        mvc.perform(post("/login").param("email", "MARIA@teste.com").param("senha", "segredo1").with(csrf()))
+        mvc.perform(post("/login").param("email", "FULANA@teste.com").param("senha", "segredo1").with(csrf()))
             .andExpect(status().is3xxRedirection()).andExpect(redirectedUrl("/"));
     }
 
