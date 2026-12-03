@@ -39,7 +39,7 @@
 
       <div class="acoes-receita">
         <a class="btn btn-secondary btn-sm" th:if="${dono}" th:href="@{/receitas/{id}/editar(id=${receita.id})}"><svg class="i"><use href="#i-lapis"/></svg><span th:text="#{detalhe.editar}">Editar</span></a>
-        <a class="btn btn-secondary btn-sm" th:if="${dono}" href="#compartilhar"><svg class="i"><use href="#i-enviar"/></svg><span th:text="#{detalhe.compartilhar}">Compartilhar</span></a>
+        <button class="btn btn-primary btn-sm" type="button" th:if="${dono}" data-abrir="#dialogo-compartilhar"><svg class="i"><use href="#i-enviar"/></svg><span th:text="#{detalhe.compartilhar}">Compartilhar</span></button>
         <form th:if="${!dono && recebido != null && !recebido.copiada}" th:action="@{/receitas/{id}/salvar-copia(id=${receita.id})}" method="post"><button class="btn btn-primary btn-sm" type="submit" th:text="#{compartilhadas.salvar}">Salvar na minha conta</button></form>
         <span class="etiqueta" th:if="${!dono && recebido != null && recebido.copiada}" th:text="#{detalhe.ja-salva}">Já salva na sua conta</span>
         <button class="btn btn-secondary btn-sm" type="button" data-imprimir><svg class="i"><use href="#i-imprimir"/></svg><span th:text="#{mercado.imprimir}">Imprimir</span></button>
@@ -115,28 +115,60 @@
   </div>
 
   <section class="painel compartilhar-painel" id="compartilhar" th:if="${dono}" style="margin-top:40px">
-    <div class="painel-cab"><h2 th:text="#{detalhe.compartilhar}">Compartilhar</h2></div>
-    <p class="muted" style="margin-bottom:14px" th:text="#{detalhe.compartilhar-texto}">Escolha entre os seus amigos.</p>
-    <form class="compartilhar" th:action="@{/receitas/{id}/compartilhar(id=${receita.id})}" method="post" th:if="${!#lists.isEmpty(amigosParaCompartilhar)}">
-      <div class="escolha-amigos">
-        <label class="opcao" th:each="a : ${amigosParaCompartilhar}">
-          <input type="checkbox" name="amigo" th:value="${a.usuario.id}">
-          <span><span th:text="${a.usuario.nome}">Nome</span><small class="muted" th:text="${a.usuario.email}">email</small></span>
-        </label>
-      </div>
-      <textarea name="mensagem" data-revisar spellcheck="true" maxlength="200" th:placeholder="#{detalhe.mensagem-ph}" th:attr="aria-label=#{detalhe.mensagem}"></textarea>
-      <button class="btn btn-primary" type="submit" style="justify-self:start" th:text="#{detalhe.compartilhar-botao}">Compartilhar receita</button>
-    </form>
-    <p class="muted" th:if="${totalAmigos == 0}"><span th:text="#{detalhe.sem-amigos}">Você ainda não tem amigos adicionados.</span> <a th:href="@{/amigos}" th:text="#{detalhe.add-amigos}">Adicionar amigos</a></p>
-    <p class="muted" th:if="${totalAmigos > 0 && #lists.isEmpty(amigosParaCompartilhar)}"><span th:text="#{detalhe.todos-amigos}">Esta receita já foi compartilhada com todos os seus amigos.</span> <a th:href="@{/amigos}" th:text="#{detalhe.add-mais}">Adicionar mais amigos</a></p>
-    <h3 style="margin-top:24px; font-size:15px" th:if="${!#lists.isEmpty(destinatarios)}" th:text="#{detalhe.gerenciar}">Gerenciar acesso</h3>
+    <div class="painel-cab">
+      <h2 th:text="#{detalhe.compartilhar}">Compartilhar</h2>
+      <button class="btn btn-primary btn-sm" type="button" data-abrir="#dialogo-compartilhar"><svg class="i"><use href="#i-enviar"/></svg><span th:text="#{detalhe.escolher-amigos}">Escolher amigos</span></button>
+    </div>
+    <p class="muted" th:text="#{detalhe.compartilhar-texto}">Escolha entre os seus amigos.</p>
+    <h3 style="margin-top:20px; font-size:15px" th:if="${!#lists.isEmpty(destinatarios)}" th:text="#{detalhe.gerenciar}">Gerenciar acesso</h3>
     <ul class="destinatarios" th:if="${!#lists.isEmpty(destinatarios)}">
       <li th:each="c : ${destinatarios}">
-        <span><b th:text="${c.destino.nome}">Nome</b> <span class="muted" th:text="${c.destino.email}">email</span> <span class="etiqueta" th:if="${c.copiada}" th:text="#{detalhe.salvou-copia}">salvou uma cópia</span></span>
+        <span class="destinatario"><span th:class="|avatar cor-${c.destino.id % 6}|" aria-hidden="true" th:text="${#strings.substring(c.destino.nome,0,1).toUpperCase()}">A</span><span><b th:text="${c.destino.nome}">Nome</b> <span class="muted" th:text="${c.destino.email}">email</span> <span class="etiqueta" th:if="${c.copiada}" th:text="#{detalhe.salvou-copia}">salvou uma cópia</span></span></span>
         <form th:action="@{/compartilhamentos/{id}/remover(id=${c.id})}" method="post" th:attr="data-confirmar=#{detalhe.descompartilhar-confirmar}"><input type="hidden" name="receita" th:value="${receita.id}"><button class="link-botao perigo" type="submit" th:text="#{detalhe.descompartilhar}">Deixar de compartilhar</button></form>
       </li>
     </ul>
   </section>
+
+  <dialog class="dialogo" id="dialogo-compartilhar" th:if="${dono}" aria-labelledby="titulo-compartilhar">
+    <header class="dialogo-cab">
+      <span class="dialogo-foto" aria-hidden="true"><img th:if="${receita.capaUrl != null}" th:src="${receita.capaUrl}" alt=""><svg class="i" th:if="${receita.capaUrl == null}"><use href="#i-prato"/></svg></span>
+      <span class="dialogo-titulo"><small th:text="#{detalhe.compartilhar}">Compartilhar</small><h2 id="titulo-compartilhar" th:text="${@conteudo.t(receita.nome)}">Receita</h2></span>
+      <button class="dialogo-fechar" type="button" data-fechar th:attr="aria-label=#{compartilhar.fechar}">&times;</button>
+    </header>
+
+    <form class="compartilhar" data-compartilhar th:action="@{/receitas/{id}/compartilhar(id=${receita.id})}" method="post" th:if="${!#lists.isEmpty(amigosParaCompartilhar)}">
+      <div class="busca-linha">
+        <input type="search" data-filtrar="#dialogo-compartilhar .amigo-escolha" data-sem-resultado="sem-amigo-na-busca" th:placeholder="#{compartilhar.buscar}" th:attr="aria-label=#{compartilhar.buscar}">
+        <button class="link-botao" type="button" data-selecionar-todos th:text="#{compartilhar.todos}">Selecionar todos</button>
+      </div>
+      <div class="escolha-amigos">
+        <label class="amigo-escolha" th:each="a : ${amigosParaCompartilhar}" th:attr="data-texto=|${a.usuario.nome} ${a.usuario.email}|">
+          <input type="checkbox" name="amigo" th:value="${a.usuario.id}">
+          <span th:class="|avatar cor-${a.usuario.id % 6}|" aria-hidden="true" th:text="${#strings.substring(a.usuario.nome,0,1).toUpperCase()}">A</span>
+          <span class="pessoa-dados"><b th:text="${a.usuario.nome}">Nome</b><small th:text="${a.usuario.email}">email</small></span>
+          <span class="marcador" aria-hidden="true">&#10003;</span>
+        </label>
+      </div>
+      <p class="muted" id="sem-amigo-na-busca" hidden th:text="#{compartilhar.nenhum-encontrado}">Nenhum amigo encontrado.</p>
+      <div class="mensagem-rapida">
+        <button class="chip" type="button" data-frase th:text="#{compartilhar.rapida1}">Você vai adorar esta receita!</button>
+        <button class="chip" type="button" data-frase th:text="#{compartilhar.rapida2}">Vamos fazer no fim de semana?</button>
+        <button class="chip" type="button" data-frase th:text="#{compartilhar.rapida3}">Testei e ficou ótima.</button>
+      </div>
+      <textarea name="mensagem" data-revisar spellcheck="true" maxlength="200" th:placeholder="#{detalhe.mensagem-ph}" th:attr="aria-label=#{detalhe.mensagem}"></textarea>
+      <small class="contador-letras" aria-hidden="true">0/200</small>
+      <button class="btn btn-primary btn-block" type="submit"><svg class="i"><use href="#i-enviar"/></svg><span class="rotulo-envio" th:text="#{detalhe.compartilhar-botao}">Compartilhar receita</span></button>
+    </form>
+    <p class="dialogo-vazio" th:if="${totalAmigos == 0}"><span th:text="#{detalhe.sem-amigos}">Você ainda não tem amigos adicionados.</span> <a th:href="@{/amigos}" th:text="#{detalhe.add-amigos}">Adicionar amigos</a></p>
+    <p class="dialogo-vazio" th:if="${totalAmigos > 0 && #lists.isEmpty(amigosParaCompartilhar)}"><span th:text="#{detalhe.todos-amigos}">Esta receita já foi compartilhada com todos os seus amigos.</span> <a th:href="@{/amigos}" th:text="#{detalhe.add-mais}">Adicionar mais amigos</a></p>
+
+    <footer class="dialogo-link">
+      <input type="text" readonly id="link-receita" th:value="@{/receitas/{id}(id=${receita.id})}" th:attr="aria-label=#{compartilhar.copiar-link}">
+      <button class="btn btn-secondary btn-sm" type="button" data-copiar-valor="#link-receita" th:text="#{compartilhar.copiar-link}">Copiar link</button>
+      <button class="btn btn-secondary btn-sm" type="button" data-enviar-link="#link-receita" th:attr="data-titulo=${@conteudo.t(receita.nome)}" hidden th:text="#{compartilhar.outros-apps}">Enviar por outro aplicativo</button>
+      <small class="muted" th:text="#{compartilhar.link-nota}">O link abre para quem já tem acesso.</small>
+    </footer>
+  </dialog>
   <section class="painel comentarios" id="comentarios" style="margin-top:40px">
     <div class="painel-cab"><h2 th:text="#{comentarios.titulo}">Comentários</h2><span class="muted" th:text="${comentarios.size()}">0</span></div>
     <p class="muted" th:if="${#lists.isEmpty(comentarios)}" th:text="#{comentarios.vazio}">Ainda não há comentários.</p>

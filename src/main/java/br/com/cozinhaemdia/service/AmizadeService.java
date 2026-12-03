@@ -21,6 +21,9 @@ public class AmizadeService {
     /** Amigo com o identificador da amizade, necessário para desfazê-la. */
     public record Amigo(Long amizadeId, Usuario usuario) {}
 
+    /** Situação entre o usuário e outra pessoa, usada na página de convite. */
+    public enum Relacao { PROPRIO, AMIGOS, PEDIDO_ENVIADO, PEDIDO_RECEBIDO, NENHUMA }
+
     private final AmizadeRepository amizades;
     private final UsuarioRepository usuarios;
 
@@ -103,6 +106,15 @@ public class AmizadeService {
     @Transactional(readOnly = true)
     public boolean saoAmigos(Long a, Long b) {
         return amizades.saoAmigos(a, b);
+    }
+
+    @Transactional(readOnly = true)
+    public Relacao relacao(Long euId, Long outroId) {
+        if (euId.equals(outroId)) return Relacao.PROPRIO;
+        if (amizades.saoAmigos(euId, outroId)) return Relacao.AMIGOS;
+        if (amizades.findBySolicitanteIdAndDestinatarioId(euId, outroId).isPresent()) return Relacao.PEDIDO_ENVIADO;
+        if (amizades.findBySolicitanteIdAndDestinatarioId(outroId, euId).isPresent()) return Relacao.PEDIDO_RECEBIDO;
+        return Relacao.NENHUMA;
     }
 
     private static boolean participa(Amizade a, Long usuarioId) {

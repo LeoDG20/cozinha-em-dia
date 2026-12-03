@@ -13,6 +13,8 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
+import org.springframework.security.web.savedrequest.DefaultSavedRequest;
+import org.springframework.security.web.savedrequest.HttpSessionRequestCache;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
@@ -34,6 +36,10 @@ public class AuthController {
         try { usuario = usuarios.cadastrar(nome, email, senha, confirmarSenha); }
         catch (IllegalArgumentException ex) { model.addAttribute("erro", mensagens.de(ex)); return "cadastro"; }
         autenticar(usuario, request, response);
+        // Quem criou a conta a partir de um link de convite volta para ele.
+        if (new HttpSessionRequestCache().getRequest(request, response) instanceof DefaultSavedRequest pendente
+                && pendente.getRequestURI().startsWith("/convite/"))
+            return "redirect:" + pendente.getRequestURI();
         return "redirect:/";
     }
 

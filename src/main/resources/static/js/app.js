@@ -307,6 +307,85 @@
     esperas.set(campo, setTimeout(function () { revisar(campo); }, 700));
   });
 
+  // Diálogos: abrir pelo botão, fechar pelo "x" ou clicando fora.
+  document.addEventListener('click', function (e) {
+    var abrir = e.target.closest && e.target.closest('[data-abrir]');
+    if (abrir) {
+      var alvo = document.querySelector(abrir.getAttribute('data-abrir'));
+      if (alvo && alvo.showModal) alvo.showModal();
+      return;
+    }
+    var dialogo = e.target.closest && e.target.closest('dialog');
+    if (!dialogo) return;
+    if (e.target.closest('[data-fechar]')) { dialogo.close(); return; }
+    if (e.target === dialogo) {
+      var r = dialogo.getBoundingClientRect();
+      if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) dialogo.close();
+    }
+  });
+
+  // Compartilhamento: contagem de amigos marcados, selecionar todos, frases prontas e limite da mensagem.
+  document.querySelectorAll('form[data-compartilhar]').forEach(function (form) {
+    var botao = form.querySelector('button[type="submit"]');
+    var rotulo = form.querySelector('.rotulo-envio');
+    var original = rotulo.textContent;
+    var mensagem = form.querySelector('textarea[name="mensagem"]');
+    var contador = form.querySelector('.contador-letras');
+    function atualizar() {
+      var marcados = form.querySelectorAll('input[name="amigo"]:checked').length;
+      botao.disabled = marcados === 0;
+      rotulo.textContent = marcados ? traduzir('compartilharCom', marcados) : original;
+      contador.textContent = mensagem.value.length + '/' + mensagem.maxLength;
+    }
+    form.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' && e.target.type === 'search') e.preventDefault();
+    });
+    form.addEventListener('change', atualizar);
+    form.addEventListener('input', atualizar);
+    form.addEventListener('click', function (e) {
+      if (e.target.closest('[data-selecionar-todos]')) {
+        var visiveis = Array.prototype.filter.call(form.querySelectorAll('.amigo-escolha'), function (c) { return !c.hidden; })
+          .map(function (c) { return c.querySelector('input'); });
+        var marcar = visiveis.some(function (c) { return !c.checked; });
+        visiveis.forEach(function (c) { c.checked = marcar; });
+        atualizar();
+      }
+      var frase = e.target.closest('[data-frase]');
+      if (frase) {
+        mensagem.value = (mensagem.value ? mensagem.value.trim() + ' ' : '') + frase.textContent.trim();
+        mensagem.value = mensagem.value.slice(0, mensagem.maxLength);
+        mensagem.dispatchEvent(new Event('input', { bubbles: true }));
+      }
+    });
+    atualizar();
+  });
+
+  // Links de convite e de receita: endereço completo, copiar e enviar por outro aplicativo.
+  document.querySelectorAll('[data-copiar-valor]').forEach(function (botao) {
+    var campo = document.querySelector(botao.getAttribute('data-copiar-valor'));
+    if (!campo) return;
+    campo.value = new URL(campo.value, window.location.href).href;
+    var original = botao.textContent;
+    botao.addEventListener('click', function () {
+      function pronto() {
+        botao.textContent = traduzir('linkCopiado');
+        setTimeout(function () { botao.textContent = original; }, 2000);
+      }
+      campo.select();
+      if (navigator.clipboard) navigator.clipboard.writeText(campo.value).then(pronto);
+      else if (document.execCommand('copy')) pronto();
+    });
+  });
+  document.querySelectorAll('[data-enviar-link]').forEach(function (botao) {
+    if (!navigator.share) return;
+    botao.hidden = false;
+    botao.addEventListener('click', function () {
+      var campo = document.querySelector(botao.getAttribute('data-enviar-link'));
+      navigator.share({ title: botao.getAttribute('data-titulo'), url: new URL(campo.value, window.location.href).href })
+        .catch(function () { /* a pessoa fechou a janela de envio */ });
+    });
+  });
+
   // Despensa: ao trocar a unidade de um item, converte a quantidade quando existe equivalência.
   document.querySelectorAll('select.converte-quantidade').forEach(function (escolha) {
     var anterior = escolha.options[escolha.selectedIndex];

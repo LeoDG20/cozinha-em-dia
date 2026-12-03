@@ -3,7 +3,7 @@
 <head><th:block th:replace="~{fragments/head :: head(#{compartilhadas.titulo})}"></th:block></head>
 <body>
 <th:block th:replace="~{fragments/header :: header}"></th:block>
-<main class="page estreita">
+<main class="page media">
   <div class="page-head">
     <div>
       <h1 th:text="#{nav.amigos}">Amigos</h1>
@@ -14,21 +14,29 @@
   <div class="alerta sucesso" th:if="${sucesso}" th:text="${sucesso}"></div>
   <div class="alerta erro" th:if="${erro}" th:text="${erro}"></div>
 
-  <article class="recebida" th:each="c : ${recebidas}">
-    <a class="miniatura" th:href="@{/receitas/{id}(id=${c.receita.id})}" tabindex="-1" aria-hidden="true">
-      <img th:if="${c.receita.capaUrl != null}" th:src="${c.receita.capaUrl}" alt="" loading="lazy">
-    </a>
-    <div>
-      <h3><a th:href="@{/receitas/{id}(id=${c.receita.id})}" th:text="${@conteudo.t(c.receita.nome)}">Receita</a></h3>
-      <p class="de"><span th:text="#{compartilhadas.de}">De</span> <b th:text="${@conteudo.t(c.receita.usuario.nome)}">Nome</b> <span th:text="#{compartilhadas.em}">em</span> <span th:text="${#temporals.format(c.criadoEm, #messages.msg('formato.data'))}">01/01/2025</span> <span class="etiqueta" th:if="${!c.copiada}" th:text="#{compartilhadas.nova}">nova</span><span class="etiqueta neutra" th:if="${c.copiada}" th:text="#{compartilhadas.salva}">salva na sua conta</span></p>
-      <blockquote th:if="${c.mensagem != null}" th:text="${c.mensagem}">Mensagem</blockquote>
-    </div>
-    <div class="acoes">
-      <a class="btn btn-secondary btn-sm" th:href="@{/receitas/{id}(id=${c.receita.id})}" th:text="#{compartilhadas.ver}">Ver receita</a>
-      <form th:if="${!c.copiada}" th:action="@{/receitas/{id}/salvar-copia(id=${c.receita.id})}" method="post"><button class="btn btn-primary btn-sm btn-block" type="submit" th:text="#{compartilhadas.salvar}">Salvar na minha conta</button></form>
-      <form th:action="@{/compartilhamentos/{id}/remover(id=${c.id})}" method="post" th:attr="data-confirmar=#{compartilhadas.remover-confirmar}"><button class="link-botao" type="submit" th:text="#{compartilhadas.remover}">Remover da lista</button></form>
-    </div>
-  </article>
+  <div class="grade-recebidas">
+    <article class="recebida" th:each="c : ${recebidas}">
+      <a class="miniatura" th:href="@{/receitas/{id}(id=${c.receita.id})}" tabindex="-1" aria-hidden="true">
+        <img th:if="${c.receita.capaUrl != null}" th:src="${c.receita.capaUrl}" alt="" loading="lazy">
+        <svg class="i" th:if="${c.receita.capaUrl == null}"><use href="#i-prato"/></svg>
+        <span class="etiqueta" th:if="${!c.copiada}" th:text="#{compartilhadas.nova}">nova</span>
+      </a>
+      <div class="recebida-corpo">
+        <p class="de">
+          <span th:class="|avatar cor-${c.receita.usuario.id % 6}|" aria-hidden="true" th:text="${#strings.substring(c.receita.usuario.nome,0,1).toUpperCase()}">A</span>
+          <span><span th:text="#{compartilhadas.de}">De</span> <b th:text="${@conteudo.t(c.receita.usuario.nome)}">Nome</b> <span th:text="#{compartilhadas.em}">em</span> <span th:text="${#temporals.format(c.criadoEm, #messages.msg('formato.data'))}">01/01/2025</span></span>
+        </p>
+        <h3><a th:href="@{/receitas/{id}(id=${c.receita.id})}" th:text="${@conteudo.t(c.receita.nome)}">Receita</a></h3>
+        <blockquote th:if="${c.mensagem != null}" th:text="${c.mensagem}">Mensagem</blockquote>
+        <span class="etiqueta neutra" th:if="${c.copiada}" th:text="#{compartilhadas.salva}">salva na sua conta</span>
+      </div>
+      <div class="acoes">
+        <a class="btn btn-secondary btn-sm" th:href="@{/receitas/{id}(id=${c.receita.id})}" th:text="#{compartilhadas.ver}">Ver receita</a>
+        <form th:if="${!c.copiada}" th:action="@{/receitas/{id}/salvar-copia(id=${c.receita.id})}" method="post"><button class="btn btn-primary btn-sm" type="submit" th:text="#{compartilhadas.salvar}">Salvar na minha conta</button></form>
+        <form th:action="@{/compartilhamentos/{id}/remover(id=${c.id})}" method="post" th:attr="data-confirmar=#{compartilhadas.remover-confirmar}"><button class="link-botao" type="submit" th:text="#{compartilhadas.remover}">Remover da lista</button></form>
+      </div>
+    </article>
+  </div>
 
   <div class="vazio" th:if="${#lists.isEmpty(recebidas)}">
     <h2 th:text="#{compartilhadas.vazio.titulo}">Nenhuma receita compartilhada</h2>

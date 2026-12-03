@@ -1,0 +1,27 @@
+<!doctype html>
+<html th:lang="${#locale.toLanguageTag()}" lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head><th:block th:replace="~{fragments/head :: head(#{convite.titulo})}"></th:block></head>
+<body>
+<th:block th:replace="~{fragments/header :: header}"></th:block>
+<main class="page estreita">
+  <section class="painel cartao-convite" th:if="${anfitriao != null}">
+    <span th:class="|avatar enorme cor-${anfitriao.id % 6}|" aria-hidden="true" th:text="${#strings.substring(anfitriao.nome,0,1).toUpperCase()}">A</span>
+    <p class="sobrelinha" th:text="#{convite.titulo}">Convite de amizade</p>
+    <h1 th:text="#{convite.de(${anfitriao.nome})}">Quer trocar receitas com você</h1>
+    <p class="muted" th:if="${relacao == 'NENHUMA'}" th:text="#{convite.explica}">Envie o pedido de amizade.</p>
+    <p class="muted" th:if="${relacao == 'PROPRIO'}" th:text="#{convite.proprio}">Este é o seu próprio link.</p>
+    <p class="muted" th:if="${relacao == 'AMIGOS'}" th:text="#{convite.ja-amigos}">Vocês já são amigos.</p>
+    <p class="muted" th:if="${relacao == 'PEDIDO_ENVIADO'}" th:text="#{convite.enviado}">Você já enviou um pedido.</p>
+    <p class="muted" th:if="${relacao == 'PEDIDO_RECEBIDO'}" th:text="#{convite.recebido(${anfitriao.nome})}">Há um pedido para você.</p>
+    <form th:if="${relacao == 'NENHUMA' || relacao == 'PEDIDO_RECEBIDO'}" th:action="@{/convite/{c}(c=${codigo})}" method="post">
+      <button class="btn btn-primary" type="submit" th:text="${relacao == 'NENHUMA'} ? #{convite.enviar} : #{convite.aceitar}">Pedir amizade</button>
+    </form>
+    <a th:href="@{/amigos}" th:text="#{convite.ver-amigos}">Ver meus amigos</a>
+  </section>
+  <div class="vazio" th:if="${anfitriao == null}">
+    <h2 th:text="#{convite.invalido}">Este link de convite não é mais válido.</h2>
+    <a class="btn btn-secondary" th:href="@{/amigos}" th:text="#{convite.ver-amigos}">Ver meus amigos</a>
+  </div>
+</main>
+</body>
+</html>

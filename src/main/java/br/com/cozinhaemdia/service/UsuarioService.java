@@ -7,6 +7,8 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.security.SecureRandom;
+import java.util.Base64;
 import java.util.Optional;
 import java.util.regex.Pattern;
 
@@ -18,6 +20,8 @@ public class UsuarioService {
     public static final int TAMANHO_MAXIMO_EMAIL = 160;
     public static final int TAMANHO_MINIMO_SENHA = 6;
     private static final Pattern FORMATO_EMAIL = Pattern.compile("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$");
+
+    private static final SecureRandom ALEATORIO = new SecureRandom();
 
     private final UsuarioRepository usuarios;
     private final PasswordEncoder encoder;
@@ -39,6 +43,33 @@ public class UsuarioService {
     @Transactional(readOnly = true)
     public Optional<Usuario> buscarPorEmail(String email) {
         return usuarios.findByEmailIgnoreCase(email.trim());
+    }
+
+    /** Código do link de convite da pessoa; é criado na primeira consulta. */
+    @Transactional
+    public String codigoDeConvite(Long id) {
+        Usuario usuario = buscar(id);
+        if (usuario.getCodigoConvite() == null) usuario.setCodigoConvite(novoCodigo());
+        return usuario.getCodigoConvite();
+    }
+
+    /** Troca o código, o que invalida o link de convite anterior. */
+    @Transactional
+    public void renovarCodigoDeConvite(Long id) {
+        buscar(id).setCodigoConvite(novoCodigo());
+    }
+
+    /** Dono de um link de convite. */
+    @Transactional(readOnly = true)
+    public Optional<Usuario> donoDoConvite(String codigo) {
+        return usuarios.findByCodigoConvite(codigo);
+    }
+
+    /** 128 bits aleatórios, para que o link não possa ser adivinhado. */
+    private static String novoCodigo() {
+        byte[] bytes = new byte[16];
+        ALEATORIO.nextBytes(bytes);
+        return Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
     }
 
     /** Valida os dados e cria a conta com a senha codificada em BCrypt. */
