@@ -195,22 +195,6 @@ A autenticação é feita com Spring Security e Thymeleaf.
 - As senhas utilizam `BCryptPasswordEncoder`.
 - Os formulários Thymeleaf que usam `th:action` recebem o token CSRF automaticamente. Requisições `POST` sem o token são rejeitadas com o código 403.
 
-## Testes automatizados
-
-No Windows:
-
-```bash
-.\mvnw.cmd test
-```
-
-No Linux e no macOS:
-
-```bash
-./mvnw test
-```
-
-Os testes verificam a troca de idioma e a paridade entre as mensagens em português e em inglês, os comentários em receitas, o envio de imagem, vídeo e fotos de etapas, o compartilhamento entre dois usuários, a adaptação de receitas, as sugestões para ingredientes digitados com erro, o fluxo de amigos e o link de convite, a lista de mercado, o conversor de medidas, a revisão de textos, a tradução do conteúdo, as regras de separação das camadas, a busca com correção de digitação, o redirecionamento de rotas protegidas, o login com BCrypt, a rejeição de senha incorreta, o cadastro, o logout, a exigência do token CSRF, a renderização das páginas autenticadas e a validade dos scripts SQL. Eles utilizam um PostgreSQL embutido e descartável, portanto não dependem de nenhuma instalação nem alteram o banco de desenvolvimento.
-
 ## Documentação
 
 A modelagem de dados está em [`docs/MODELAGEM.md`](docs/MODELAGEM.md), com entidades, cardinalidades, regras principais e o diagrama entidade-relacionamento. As rotas estão descritas em [`docs/ROTAS_HTTP.md`](docs/ROTAS_HTTP.md).
@@ -250,7 +234,6 @@ src/main/resources/
   messages.properties, messages_en.properties   textos da interface em português e em inglês
   conteudo-en.tsv, vocabulario-*.txt             tradução do conteúdo conhecido e vocabulário da revisão
   application.properties
-src/test/java/  testes automatizados
 database/       scripts SQL de referência
 mvnw, mvnw.cmd, .mvn/   Maven Wrapper
 CozinhaEmDia.exe, executar.bat   preparam o ambiente (JDK e PostgreSQL) e iniciam a aplicação
@@ -286,4 +269,4 @@ As páginas de cada arquivo no Wikimedia Commons trazem o texto completo da lice
 
 - O escopo não inclui geração de receitas por inteligência artificial, integração com supermercados, informações nutricionais, controle de validade, avaliações ou serviços externos.
 - A interface é um protótipo funcional e não uma versão de produção.
-- Uma versão de produção exigiria validações adicionais, ampliação dos testes, tratamento mais completo de erros, densidades de ingredientes mais precisas e o uso de migrações de banco (por exemplo, Flyway) no lugar de `ddl-auto=update`.
+- Uma versão de produção exigiria validações adicionais, testes automatizados, tratamento mais completo de erros, densidades de ingredientes mais precisas e o uso de migrações de banco (por exemplo, Flyway) no lugar de `ddl-auto=update`.

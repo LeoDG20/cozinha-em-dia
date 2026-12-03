@@ -7,5 +7,4 @@ import java.util.List;
 
 public interface ComentarioRepository extends JpaRepository<Comentario, Long> {
     List<Comentario> findAllByReceitaIdOrderByCriadoEmAscIdAsc(Long receitaId);
-    long countByReceitaId(Long receitaId);
 }

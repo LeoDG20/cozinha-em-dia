@@ -38,9 +38,6 @@ public class UsuarioService {
     }
 
     @Transactional(readOnly = true)
-    public Optional<Usuario> encontrar(Long id) { return usuarios.findById(id); }
-
-    @Transactional(readOnly = true)
     public Optional<Usuario> buscarPorEmail(String email) {
         return usuarios.findByEmailIgnoreCase(email.trim());
     }

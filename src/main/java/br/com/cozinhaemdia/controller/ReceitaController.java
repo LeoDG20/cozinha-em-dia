@@ -15,9 +15,7 @@ import br.com.cozinhaemdia.service.CompartilhamentoService;
 import br.com.cozinhaemdia.service.CopiaReceitaService;
 import br.com.cozinhaemdia.service.CorretorIngredientes;
 import br.com.cozinhaemdia.service.DisponibilidadeService;
-import br.com.cozinhaemdia.service.DisponibilidadeService.AnaliseReceita;
 import br.com.cozinhaemdia.service.DisponibilidadeService.StatusDisponibilidade;
-import br.com.cozinhaemdia.service.PreparoService;
 import br.com.cozinhaemdia.service.PreparoService.Etapa;
 import br.com.cozinhaemdia.service.PreparoService.Midia;
 import br.com.cozinhaemdia.service.ReceitaService;
@@ -120,7 +118,7 @@ public class ReceitaController {
     @GetMapping("/receitas/{id}")
     public String detalhe(@PathVariable Long id, @AuthenticationPrincipal UsuarioAutenticado auth, Model model, RedirectAttributes flash) {
         Receita receita = compartilhamentos.visivelPara(id, auth.getId()).orElse(null);
-        if (receita == null) { flash.addFlashAttribute("erro", mensagens.get("erro.receita.nao-encontrada")); return "redirect:/receitas"; }
+        if (receita == null) return naoEncontrada(flash);
         boolean dono = receita.getUsuario().getId().equals(auth.getId());
         model.addAttribute("receita", receita);
         List<ReceitaIngrediente> itens = receitaService.ingredientesDaReceita(id);
@@ -152,7 +150,7 @@ public class ReceitaController {
     @GetMapping("/receitas/{id}/editar")
     public String editar(@PathVariable Long id, @AuthenticationPrincipal UsuarioAutenticado auth, Model model, RedirectAttributes flash) {
         Receita receita = receitaService.buscar(id, auth.getId()).orElse(null);
-        if (receita == null) { flash.addFlashAttribute("erro", mensagens.get("erro.receita.nao-encontrada")); return "redirect:/receitas"; }
+        if (receita == null) return naoEncontrada(flash);
         List<LinhaIngrediente> ingredientes = new ArrayList<>();
         for (ReceitaIngrediente item : receitaService.ingredientesDaReceita(id))
             ingredientes.add(new LinhaIngrediente(item.getIngrediente().getNome(), ReceitaService.formatarExato(item.getQuantidade()), item.getUnidade()));
@@ -172,7 +170,7 @@ public class ReceitaController {
                             @RequestParam(required = false) String imagemUrl, @RequestParam(required = false) String videoUrl,
                             Model model, RedirectAttributes flash) {
         Receita receita = receitaService.buscar(id, auth.getId()).orElse(null);
-        if (receita == null) { flash.addFlashAttribute("erro", mensagens.get("erro.receita.nao-encontrada")); return "redirect:/receitas"; }
+        if (receita == null) return naoEncontrada(flash);
         Formulario form = new Formulario(nome, descricao, inteiro(tempoPreparoMin), inteiro(porcoes), imagemUrl, videoUrl);
         List<LinhaIngrediente> ingredientes = linhasIngredientes(request);
         List<LinhaEtapa> etapasForm = linhasEtapas(request);
@@ -199,7 +197,7 @@ public class ReceitaController {
                                @RequestParam(required = false) String email, @RequestParam(required = false) List<Long> amigo,
                                @RequestParam(required = false) String mensagem, RedirectAttributes flash) {
         Receita receita = receitaService.buscar(id, auth.getId()).orElse(null);
-        if (receita == null) { flash.addFlashAttribute("erro", mensagens.get("erro.receita.nao-encontrada")); return "redirect:/receitas"; }
+        if (receita == null) return naoEncontrada(flash);
         CompartilhamentoService.Envio envio = compartilhamentos.compartilharComVarios(receita, usuario(auth), amigo, email, mensagem);
         if (envio.vazio()) { flash.addFlashAttribute("erro", mensagens.get("erro.compartilhar.nenhum-amigo")); return "redirect:/receitas/" + id; }
         if (!envio.nomes().isEmpty()) flash.addFlashAttribute("sucesso", mensagens.get("msg.compartilhar.ok", String.join(", ", envio.nomes())));
@@ -224,7 +222,7 @@ public class ReceitaController {
     public String adaptar(@PathVariable Long id, @AuthenticationPrincipal UsuarioAutenticado auth,
                           @RequestParam(required = false) String nome, RedirectAttributes flash) {
         Receita origem = compartilhamentos.visivelPara(id, auth.getId()).orElse(null);
-        if (origem == null) { flash.addFlashAttribute("erro", mensagens.get("erro.receita.nao-encontrada")); return "redirect:/receitas"; }
+        if (origem == null) return naoEncontrada(flash);
         try {
             Receita versao = copias.adaptar(origem, usuario(auth), nome);
             flash.addFlashAttribute("sucesso", mensagens.get("msg.copia.adaptada", origem.getNome()));
@@ -325,9 +323,9 @@ public class ReceitaController {
         return m == null ? null : m.getFile(nome);
     }
 
-    private static List<MultipartFile> arquivos(HttpServletRequest request, String nome) {
-        MultipartHttpServletRequest m = WebUtils.getNativeRequest(request, MultipartHttpServletRequest.class);
-        return m == null ? List.of() : m.getFiles(nome);
+    private String naoEncontrada(RedirectAttributes flash) {
+        flash.addFlashAttribute("erro", mensagens.get("erro.receita.nao-encontrada"));
+        return "redirect:/receitas";
     }
 
     private Usuario usuario(UsuarioAutenticado a) { return usuarios.buscar(a.getId()); }

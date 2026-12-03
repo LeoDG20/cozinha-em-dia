@@ -26,7 +26,6 @@ public class EtapaReceita {
     public Receita getReceita() { return receita; }
     public void setReceita(Receita receita) { this.receita = receita; }
     public int getOrdem() { return ordem; }
-    public void setOrdem(int ordem) { this.ordem = ordem; }
     public String getDescricao() { return descricao; }
     public void setDescricao(String descricao) { this.descricao = descricao; }
     public String getImagemArquivo() { return imagemArquivo; }

@@ -133,11 +133,6 @@ public final class ConversorUnidades {
         return UNIDADES.containsKey(unidade) || unidade.equals("unidade") || unidade.equals("dente");
     }
 
-    /** Indica se é possível converter valores entre as duas unidades (ou se são a mesma). */
-    public static boolean saoCompativeis(String origem, String destino) {
-        return converter(1, origem, destino).isPresent();
-    }
-
     /** Converte o valor de uma unidade para outra da mesma grandeza; vazio quando as unidades são incompatíveis. */
     public static Optional<Double> converter(double valor, String origem, String destino) {
         String de = normalizar(origem);
@@ -177,10 +172,5 @@ public final class ConversorUnidades {
             if (comum == null || comum.matcher(nome).matches()) return Optional.of(e.getValue());
         }
         return Optional.empty();
-    }
-
-    /** Indica se o conversor sabe a densidade do ingrediente. */
-    public static boolean temDensidade(String ingrediente) {
-        return densidade(ingrediente).isPresent();
     }
 }

@@ -57,12 +57,6 @@ public class ReceitaService {
     }
     @Transactional(readOnly = true)
     public List<ReceitaIngrediente> ingredientesDaReceita(Long receitaId) { return receitaIngredientes.findAllByReceitaIdOrderByIdAsc(receitaId); }
-    public String textoIngredientes(Receita r) {
-        List<ReceitaIngrediente> itens = ingredientesDaReceita(r.getId());
-        StringJoiner joiner = new StringJoiner("\n");
-        for (ReceitaIngrediente item : itens) joiner.add(item.getIngrediente().getNome() + " | " + formatar(item.getQuantidade()) + " | " + item.getUnidade());
-        return joiner.toString();
-    }
     private void preencher(Receita r, Usuario usuario, String nome, String descricao, String modo, Integer tempo, Integer porcoes) {
         r.setUsuario(usuario); r.setNome(nome == null ? "" : nome.trim()); r.setDescricao(descricao == null ? "" : descricao.trim());
         r.setModoPreparo(modo == null ? "" : modo.trim()); r.setTempoPreparoMin(tempo); r.setPorcoes(porcoes);

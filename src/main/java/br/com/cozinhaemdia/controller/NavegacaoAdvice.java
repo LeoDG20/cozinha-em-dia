@@ -14,6 +14,8 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.ModelAttribute;
 
+import java.util.function.ToLongFunction;
+
 /** Dados da barra de navegação presentes em todas as páginas autenticadas. */
 @ControllerAdvice
 public class NavegacaoAdvice {
@@ -40,28 +42,23 @@ public class NavegacaoAdvice {
     @ModelAttribute("caminho")
     public String caminho(HttpServletRequest request) { return request.getRequestURI(); }
 
-    /** Novidades na área de amigos: pedidos de amizade a responder e receitas recebidas ainda não salvas. */
-    @ModelAttribute("novidadesAmigos")
-    public long novidadesAmigos() {
-        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-        if (auth != null && auth.getPrincipal() instanceof UsuarioAutenticado u)
-            return amizades.quantidadeDePedidosRecebidos(u.getId()) + compartilhamentos.novasRecebidas(u.getId());
-        return 0;
-    }
-
     /** Pedidos de amizade recebidos que ainda aguardam resposta. */
     @ModelAttribute("pedidosAmizade")
-    public long pedidosAmizade() {
-        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-        if (auth != null && auth.getPrincipal() instanceof UsuarioAutenticado u) return amizades.quantidadeDePedidosRecebidos(u.getId());
-        return 0;
-    }
+    public long pedidosAmizade() { return daPessoa(amizades::quantidadeDePedidosRecebidos); }
 
     /** Quantidade de receitas compartilhadas com o usuário que ainda não foram salvas na conta dele. */
     @ModelAttribute("novasCompartilhadas")
-    public long novasCompartilhadas() {
+    public long novasCompartilhadas() { return daPessoa(compartilhamentos::novasRecebidas); }
+
+    /** Novidades na área de amigos: a soma das duas contagens acima, sem consultar o banco de novo. */
+    @ModelAttribute("novidadesAmigos")
+    public long novidadesAmigos(@ModelAttribute("pedidosAmizade") long pedidos, @ModelAttribute("novasCompartilhadas") long receitas) {
+        return pedidos + receitas;
+    }
+
+    /** Contagem para a pessoa autenticada; zero para visitantes. */
+    private static long daPessoa(ToLongFunction<Long> contagem) {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-        if (auth != null && auth.getPrincipal() instanceof UsuarioAutenticado u) return compartilhamentos.novasRecebidas(u.getId());
-        return 0;
+        return auth != null && auth.getPrincipal() instanceof UsuarioAutenticado u ? contagem.applyAsLong(u.getId()) : 0;
     }
 }

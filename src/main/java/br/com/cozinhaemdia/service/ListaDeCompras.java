@@ -18,7 +18,6 @@ public final class ListaDeCompras {
     /** Item da lista: o que comprar, quanto, e para quais receitas. */
     public record Compra(String nome, double quantidade, String unidade, List<String> receitas) {
         public String quantidadeTexto() { return ReceitaService.formatar(quantidade) + " " + unidade; }
-        public String linhaTexto() { return quantidadeTexto() + " de " + nome; }
         /** Valor enviado pelo formulário ao marcar o item como comprado: quantidade, unidade e nome. */
         public String valorFormulario() { return quantidade + "|" + unidade + "|" + nome; }
     }

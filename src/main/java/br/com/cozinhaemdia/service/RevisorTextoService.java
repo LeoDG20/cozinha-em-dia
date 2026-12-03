@@ -123,7 +123,8 @@ public class RevisorTextoService {
         while (m.find()) frequencia.merge(m.group().toLowerCase(Locale.ROOT), 1, Integer::sum);
     }
 
-    private static String ler(String recurso) {
+    /** Conteúdo de um arquivo de texto distribuído com a aplicação. */
+    static String ler(String recurso) {
         try (InputStream in = RevisorTextoService.class.getResourceAsStream(recurso)) {
             return new String(in.readAllBytes(), StandardCharsets.UTF_8);
         } catch (IOException ex) {

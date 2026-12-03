@@ -6,11 +6,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.io.BufferedReader;
-import java.io.IOException;
-import java.io.InputStream;
-import java.io.InputStreamReader;
-import java.nio.charset.StandardCharsets;
 import java.text.Normalizer;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -143,13 +138,8 @@ public class CorretorIngredientes {
         }
         List<String> resultado = new ArrayList<>(inicio);
         resultado.addAll(contem);
-        for (String nome : parecidos(termo, nomes, maximo)) if (!resultado.contains(nome)) resultado.add(nome);
+        for (String nome : maisParecidos(termo, nomes, maximo)) if (!resultado.contains(nome)) resultado.add(nome);
         return resultado.subList(0, Math.min(maximo, resultado.size()));
-    }
-
-    /** Nomes que se parecem com o termo, do mais para o menos semelhante, mesmo quando o início da palavra está errado. */
-    public List<String> parecidos(String termo, int maximo) {
-        return parecidos(termo == null ? "" : termo, nomesConhecidos(), maximo);
     }
 
     /**
@@ -164,7 +154,7 @@ public class CorretorIngredientes {
         if (mapaConhecidos().containsKey(normalizar(original))) return new Verificacao(original, true, c.corrigido(), false, List.of());
         List<String> alternativas = new ArrayList<>();
         if (c.alterado()) alternativas.add(c.corrigido());
-        for (String nome : parecidos(original, nomesConhecidos(), 5))
+        for (String nome : maisParecidos(original, nomesConhecidos(), 5))
             if (!alternativas.contains(nome)) alternativas.add(nome);
         return new Verificacao(original, false, c.corrigido(), c.alterado(), alternativas.subList(0, Math.min(4, alternativas.size())));
     }
@@ -177,7 +167,7 @@ public class CorretorIngredientes {
         Optional<String> unico = unicoParecidoEmIngles(normalizar(original));
         List<String> alternativas = new ArrayList<>();
         unico.ifPresent(alternativas::add);
-        for (String nome : parecidos(original, ingles, 5)) if (!alternativas.contains(nome)) alternativas.add(nome);
+        for (String nome : maisParecidos(original, ingles, 5)) if (!alternativas.contains(nome)) alternativas.add(nome);
         return new Verificacao(original, false, unico.orElse(original), unico.isPresent(), alternativas.subList(0, Math.min(4, alternativas.size())));
     }
 
@@ -190,11 +180,7 @@ public class CorretorIngredientes {
     }
 
     /** Entre os textos candidatos, os que mais se parecem com o termo digitado (por escrita e som), do mais ao menos parecido. */
-    public static List<String> maisParecidos(String termo, List<String> candidatos, int maximo) {
-        return parecidos(termo == null ? "" : termo, candidatos, maximo);
-    }
-
-    private static List<String> parecidos(String termo, List<String> nomes, int maximo) {
+    public static List<String> maisParecidos(String termo, List<String> nomes, int maximo) {
         if (normalizar(termo).isEmpty()) return List.of();
         record Pontuado(String nome, double nota) {}
         List<Pontuado> lista = new ArrayList<>();
@@ -382,16 +368,6 @@ public class CorretorIngredientes {
     }
 
     private static List<String> carregarComuns() {
-        List<String> nomes = new ArrayList<>();
-        try (InputStream in = CorretorIngredientes.class.getResourceAsStream("/ingredientes-comuns.txt")) {
-            if (in == null) return nomes;
-            try (BufferedReader leitor = new BufferedReader(new InputStreamReader(in, StandardCharsets.UTF_8))) {
-                String linha;
-                while ((linha = leitor.readLine()) != null) if (!linha.isBlank()) nomes.add(linha.trim());
-            }
-        } catch (IOException ignorada) {
-            // Sem a lista comum, o corretor usa apenas os ingredientes cadastrados.
-        }
-        return nomes;
+        return RevisorTextoService.ler("/ingredientes-comuns.txt").lines().map(String::trim).filter(l -> !l.isEmpty()).toList();
     }
 }

@@ -8,7 +8,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -56,12 +55,8 @@ public class RegistroReceitaService {
     /** Remove a receita e, em seguida, os arquivos de mídia que pertenciam a ela. */
     @Transactional
     public void excluir(Receita receita) {
-        List<String> arquivos = new ArrayList<>();
-        if (receita.getImagemArquivo() != null) arquivos.add(receita.getImagemArquivo());
-        if (receita.getVideoArquivo() != null) arquivos.add(receita.getVideoArquivo());
-        receita.getEtapas().forEach(e -> { if (e.getImagemArquivo() != null) arquivos.add(e.getImagemArquivo()); });
         receitas.excluir(receita);
-        arquivos.forEach(preparo::removerArquivo);
+        preparo.removerArquivos(receita);
     }
 
     /** Converte as linhas do formulário no formato "Nome | quantidade | unidade" ignorando linhas totalmente vazias. */

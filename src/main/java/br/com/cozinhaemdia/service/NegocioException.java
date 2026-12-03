@@ -1,8 +1,8 @@
 package br.com.cozinhaemdia.service;
 
 /**
- * Violação de uma regra de negócio. Além do texto padrão em português (usado em logs e nos testes de
- * serviço), carrega o código da mensagem traduzível e os argumentos que a preenchem.
+ * Violação de uma regra de negócio. Além do texto padrão em português (usado em logs),
+ * carrega o código da mensagem traduzível e os argumentos que a preenchem.
  */
 public class NegocioException extends IllegalArgumentException {
     private final String codigo;
