@@ -48,11 +48,14 @@ public class SugestaoPratoService {
     private static final String VERSAO_API = "2023-06-01";
     private static final String FERRAMENTA = "sugerir_prato";
     private static final Duration CACHE_TTL = Duration.ofMinutes(15);
-    private static final long COOLDOWN_PADRAO_MS = 5_000L;
+    private static final long COOLDOWN_PADRAO_MS = 2_000L;
     private static final int MAX_PREFERENCIA = 100;
     private static final int MAX_EVITAR = 15;
     private static final int MAX_PROIBIDOS_PROMPT = 80;
     private static final Pattern PREFIXO_ETAPA = Pattern.compile("^\\d+\\s*[.)\\-:]\\s*");
+    private static final Set<String> CONECTIVOS = Set.of(
+            "de", "do", "da", "dos", "das", "com", "em", "ao", "no", "na", "nos", "nas",
+            "para", "por", "os", "as", "of", "with", "and", "in", "the", "to");
 
     private final DespensaService despensa;
     private final ReceitaService receitas;
@@ -116,17 +119,18 @@ public class SugestaoPratoService {
         List<Receita> salvas = receitas.listar(usuarioId);
         String preferencia = limparPreferencia(pedido == null ? null : pedido.preferencia());
         List<String> evitar = limparEvitar(pedido == null ? null : pedido.evitar());
+        String pratoAnterior = evitar.isEmpty() ? "" : evitar.get(evitar.size() - 1);
 
-        Set<String> proibidosNorm = new HashSet<>();
-        List<String> proibidosNomes = new ArrayList<>();
+        List<String> proibidosCompara = new ArrayList<>();
+        List<String> proibidosPrompt = new ArrayList<>();
         for (Receita r : salvas) {
             if (r.getNome() == null || r.getNome().isBlank()) continue;
-            proibidosNorm.add(CorretorIngredientes.normalizar(r.getNome()));
-            if (proibidosNomes.size() < MAX_PROIBIDOS_PROMPT) proibidosNomes.add(r.getNome().trim());
+            String nome = r.getNome().trim();
+            proibidosCompara.add(nome);
+            if (proibidosPrompt.size() < MAX_PROIBIDOS_PROMPT) proibidosPrompt.add(nome);
         }
         for (String nome : evitar) {
-            proibidosNorm.add(CorretorIngredientes.normalizar(nome));
-            if (proibidosNomes.size() < MAX_PROIBIDOS_PROMPT + MAX_EVITAR) proibidosNomes.add(nome);
+            proibidosCompara.add(nome);
         }
 
         boolean emIngles = "en".equalsIgnoreCase(idiomaAtual().getLanguage());
@@ -137,7 +141,7 @@ public class SugestaoPratoService {
             CacheEntrada entrada = cache.get(usuarioId);
             if (entrada != null && Instant.now().isBefore(entrada.expiraEm())
                     && entrada.assinatura().equals(assinatura)
-                    && !proibidosNorm.contains(CorretorIngredientes.normalizar(entrada.sugestao().nome()))) {
+                    && !colideComProibido(entrada.sugestao().nome(), proibidosCompara)) {
                 return entrada.sugestao();
             }
         }
@@ -146,16 +150,14 @@ public class SugestaoPratoService {
         Set<String> estoqueNorm = mapearEstoqueNormalizado(estoque);
 
         for (int tentativa = 0; tentativa < 2; tentativa++) {
-            SugestaoPrato gerada = chamarApi(estoque, estoqueNorm, proibidosNomes, preferencia, emIngles);
-            String nomeNorm = CorretorIngredientes.normalizar(gerada.nome());
-            if (!proibidosNorm.contains(nomeNorm)) {
-                if (evitar.isEmpty()) {
-                    cache.put(usuarioId, new CacheEntrada(assinatura, gerada, Instant.now().plus(CACHE_TTL)));
-                }
+            SugestaoPrato gerada = chamarApi(
+                    estoque, estoqueNorm, proibidosPrompt, pratoAnterior, tentativa > 0, preferencia, emIngles);
+            if (!colideComProibido(gerada.nome(), proibidosCompara)) {
+                cache.put(usuarioId, new CacheEntrada(assinatura, gerada, Instant.now().plus(CACHE_TTL)));
                 return gerada;
             }
-            proibidosNorm.add(nomeNorm);
-            proibidosNomes.add(gerada.nome());
+            proibidosCompara.add(gerada.nome());
+            proibidosPrompt.add(gerada.nome());
         }
 
         throw new NegocioException("erro.sugestao.indisponivel",
@@ -179,8 +181,10 @@ public class SugestaoPratoService {
     }
 
     private SugestaoPrato chamarApi(List<Despensa> estoque, Set<String> estoqueNorm,
-                                    List<String> proibidosNomes, String preferencia, boolean emIngles) {
-        String corpo = montarCorpoRequisicao(estoque, proibidosNomes, preferencia, emIngles);
+                                    List<String> proibidosPrompt, String pratoAnterior,
+                                    boolean reforcarContraste, String preferencia, boolean emIngles) {
+        String corpo = montarCorpoRequisicao(
+                estoque, proibidosPrompt, pratoAnterior, reforcarContraste, preferencia, emIngles);
         String resposta;
         try {
             resposta = http.post()
@@ -198,12 +202,13 @@ public class SugestaoPratoService {
         return interpretarResposta(resposta, estoqueNorm);
     }
 
-    private String montarCorpoRequisicao(List<Despensa> estoque, List<String> proibidosNomes,
+    private String montarCorpoRequisicao(List<Despensa> estoque, List<String> proibidosPrompt,
+                                         String pratoAnterior, boolean reforcarContraste,
                                          String preferencia, boolean emIngles) {
         ObjectNode raiz = mapper.createObjectNode();
         raiz.put("model", modelo);
         raiz.put("max_tokens", maxTokens);
-        raiz.put("temperature", 0.4);
+        raiz.put("temperature", pratoAnterior.isEmpty() && !reforcarContraste ? 0.4 : 0.85);
         raiz.put("system", emIngles
                 ? "Chef assistant. Suggest 1 practical dish using pantry items. Never repeat any dish in Forbidden. Use only units: g, kg, ml, l, unidade, dente, colher, colher de chá, xícara. Reply in English via tool."
                 : "Chef prático. Sugira 1 prato usando itens da despensa. Nunca repita pratos em Proibidos. Use só unidades: g, kg, ml, l, unidade, dente, colher, colher de chá, xícara. Responda em português via ferramenta.");
@@ -241,11 +246,13 @@ public class SugestaoPratoService {
         ArrayNode msgs = raiz.putArray("messages");
         ObjectNode msg = msgs.addObject();
         msg.put("role", "user");
-        msg.put("content", montarPromptUsuario(estoque, proibidosNomes, preferencia, emIngles));
+        msg.put("content", montarPromptUsuario(
+                estoque, proibidosPrompt, pratoAnterior, reforcarContraste, preferencia, emIngles));
         return raiz.toString();
     }
 
-    private String montarPromptUsuario(List<Despensa> estoque, List<String> proibidosNomes,
+    private String montarPromptUsuario(List<Despensa> estoque, List<String> proibidosPrompt,
+                                       String pratoAnterior, boolean reforcarContraste,
                                        String preferencia, boolean emIngles) {
         StringBuilder sb = new StringBuilder();
         sb.append(emIngles ? "Pantry: " : "Despensa: ");
@@ -258,9 +265,20 @@ public class SugestaoPratoService {
               .append(' ')
               .append(d.getUnidade());
         }
-        if (!proibidosNomes.isEmpty()) {
+        if (!proibidosPrompt.isEmpty()) {
             sb.append(emIngles ? "\nForbidden: " : "\nProibidos: ");
-            sb.append(String.join(", ", proibidosNomes));
+            sb.append(String.join(", ", proibidosPrompt));
+        }
+        if (!pratoAnterior.isEmpty()) {
+            sb.append(emIngles
+                    ? "\nLast suggested dish (DO NOT repeat or make a similar variation; pick a different dish/style): "
+                    : "\nÚltimo prato sugerido (NÃO repetir nem fazer variação parecida; escolha outro tipo de preparo/base): ")
+              .append(pratoAnterior);
+        }
+        if (reforcarContraste) {
+            sb.append(emIngles
+                    ? "\nChoose a dish from a completely different category."
+                    : "\nEscolha um prato de categoria completamente diferente.");
         }
         if (!preferencia.isEmpty()) {
             sb.append(emIngles ? "\nPreference: " : "\nPreferência: ").append(preferencia);
@@ -360,6 +378,43 @@ public class SugestaoPratoService {
                     "Não foi possível obter uma sugestão no momento. Tente novamente em instantes.");
         }
         return new SugestaoPrato(nome, descricao, tempo, porcoes, ingredientes, etapas);
+    }
+
+    static boolean ehMesmoPrato(String a, String b) {
+        String na = CorretorIngredientes.normalizar(a);
+        String nb = CorretorIngredientes.normalizar(b);
+        if (na.isEmpty() || nb.isEmpty()) return false;
+        if (na.equals(nb)) return true;
+
+        Set<String> pa = palavrasSignificativas(na);
+        Set<String> pb = palavrasSignificativas(nb);
+        if (pa.isEmpty() || pb.isEmpty()) return false;
+
+        int intersecao = 0;
+        for (String p : pa) {
+            if (pb.contains(p)) intersecao++;
+        }
+        if (intersecao == Math.min(pa.size(), pb.size())) return true;
+        int uniao = pa.size() + pb.size() - intersecao;
+        return pa.size() >= 2 && pb.size() >= 2 && ((double) intersecao / uniao) >= 0.5;
+    }
+
+    private static boolean colideComProibido(String candidato, List<String> proibidos) {
+        for (String proibido : proibidos) {
+            if (ehMesmoPrato(candidato, proibido)) return true;
+        }
+        return false;
+    }
+
+    private static Set<String> palavrasSignificativas(String textoNormalizado) {
+        Set<String> palavras = new HashSet<>();
+        for (String token : textoNormalizado.split("\\s+")) {
+            String limpo = token.replaceAll("[^\\p{L}\\p{N}]", "");
+            if (limpo.length() >= 2 && !CONECTIVOS.contains(limpo)) {
+                palavras.add(limpo);
+            }
+        }
+        return palavras;
     }
 
     private static Set<String> mapearEstoqueNormalizado(List<Despensa> estoque) {

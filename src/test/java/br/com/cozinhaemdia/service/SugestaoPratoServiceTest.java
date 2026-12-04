@@ -308,4 +308,67 @@ class SugestaoPratoServiceTest {
         assertEquals("erro.sugestao.servico", erroApi.getCodigo());
         servidor.verify();
     }
+
+    @Test
+    void detectaMesmoPratoComOrdemTrocadaOuVariacaoProxima() {
+        assertTrue(SugestaoPratoService.ehMesmoPrato(
+                "Frango Refogado com Tomate e Batata",
+                "Frango Refogado com Batata e Tomate"));
+        assertTrue(SugestaoPratoService.ehMesmoPrato(
+                "Frango Refogado com Tomate e Batata",
+                "Frango Ensopado com Tomate e Batata"));
+        assertFalse(SugestaoPratoService.ehMesmoPrato(
+                "Frango Refogado com Tomate e Batata",
+                "Arroz de Forno Cremoso"));
+    }
+
+    @Test
+    void aoSugerirOutroPratoAumentaTemperaturaERecusaVariacaoParecida() {
+        String variacaoParecida = """
+                {
+                  "content": [{
+                    "type": "tool_use",
+                    "name": "sugerir_prato",
+                    "input": {
+                      "nome": "Frango Refogado com Batata e Tomate",
+                      "descricao": "Quase igual ao anterior.",
+                      "tempoPreparoMin": 25,
+                      "porcoes": 2,
+                      "ingredientes": [{"nome": "Arroz", "quantidade": 200, "unidade": "g"}],
+                      "etapas": ["Refogue tudo."]
+                    }
+                  }]
+                }
+                """;
+        String pratoDiferente = """
+                {
+                  "content": [{
+                    "type": "tool_use",
+                    "name": "sugerir_prato",
+                    "input": {
+                      "nome": "Risoto Simples de Legumes",
+                      "descricao": "Cremoso e diferente.",
+                      "tempoPreparoMin": 30,
+                      "porcoes": 2,
+                      "ingredientes": [{"nome": "Arroz", "quantidade": 250, "unidade": "g"}],
+                      "etapas": ["Cozinhe o arroz aos poucos."]
+                    }
+                  }]
+                }
+                """;
+
+        servidor.expect(once(), requestTo(API_URL))
+                .andExpect(jsonPath("$.temperature").value(0.85))
+                .andExpect(jsonPath("$.messages[0].content", containsString("Frango Refogado com Tomate e Batata")))
+                .andRespond(withSuccess(variacaoParecida, MediaType.APPLICATION_JSON));
+        servidor.expect(once(), requestTo(API_URL))
+                .andExpect(jsonPath("$.temperature").value(0.85))
+                .andRespond(withSuccess(pratoDiferente, MediaType.APPLICATION_JSON));
+
+        SugestaoPratoService.SugestaoPrato outro = service.sugerir(
+                1L, new SugestaoPratoService.Pedido("", List.of("Frango Refogado com Tomate e Batata")));
+
+        servidor.verify();
+        assertEquals("Risoto Simples de Legumes", outro.nome());
+    }
 }

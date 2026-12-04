@@ -532,7 +532,6 @@
     var elIngredientes = document.getElementById('sugestao-ingredientes');
     var elEtapas = document.getElementById('sugestao-etapas');
     var elOcultos = document.getElementById('sugestao-campos-ocultos');
-    var evitados = [];
     var emAndamento = false;
 
     function adicionarOculto(nome, valor) {
@@ -596,11 +595,7 @@
 
     function solicitarSugestao(novaOpcao) {
       if (emAndamento) return;
-      if (novaOpcao && elNome.textContent && evitados.indexOf(elNome.textContent) < 0) {
-        evitados.push(elNome.textContent);
-      } else if (!novaOpcao) {
-        evitados = [];
-      }
+      var anterior = novaOpcao && elNome.textContent ? elNome.textContent.trim() : '';
       avisoErro.hidden = true;
       definirCarregando(true);
 
@@ -614,7 +609,7 @@
         },
         body: JSON.stringify({
           preferencia: campoPref ? campoPref.value.trim() : '',
-          evitar: novaOpcao ? evitados : []
+          evitar: anterior ? [anterior] : []
         })
       })
         .then(function (r) {
