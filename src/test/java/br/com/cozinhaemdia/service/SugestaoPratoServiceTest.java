@@ -6,8 +6,10 @@ import br.com.cozinhaemdia.model.Ingrediente;
 import br.com.cozinhaemdia.model.Receita;
 import br.com.cozinhaemdia.model.Usuario;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.context.support.StaticMessageSource;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
@@ -50,10 +52,11 @@ class SugestaoPratoServiceTest {
 
     @BeforeEach
     void preparar() {
+        Locale ptBr = Locale.forLanguageTag("pt-BR");
+        LocaleContextHolder.setLocale(ptBr);
         despensa = mock(DespensaService.class);
         receitas = mock(ReceitaService.class);
         StaticMessageSource origem = new StaticMessageSource();
-        Locale ptBr = Locale.forLanguageTag("pt-BR");
         origem.addMessage("unidade.unidade", ptBr, "unidade");
         origem.addMessage("unidade.unidade.plural", ptBr, "unidades");
         origem.addMessage("unidade.g", ptBr, "g");
@@ -86,6 +89,11 @@ class SugestaoPratoServiceTest {
 
         when(despensa.listar(1L)).thenReturn(estoquePadrao);
         when(receitas.listar(1L)).thenReturn(List.of(salva));
+    }
+
+    @AfterEach
+    void limparLocale() {
+        LocaleContextHolder.resetLocaleContext();
     }
 
     @Test
