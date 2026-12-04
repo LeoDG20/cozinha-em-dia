@@ -48,7 +48,7 @@ Endereço: `http://localhost:8081`
 
 Conta de demonstração: `demo@cozinha.local`, senha `demo123`.
 
-Para habilitar a sugestão de pratos a partir da despensa, defina a variável de ambiente `CLAUDE_API_KEY` (ou adicione `CLAUDE_API_KEY=...` em um arquivo `.env` na raiz do projeto).
+Para habilitar a sugestão de pratos a partir da despensa, defina a variável de ambiente `CLAUDE_API_KEY` (ou adicione `CLAUDE_API_KEY=...` em um arquivo `.env` na raiz do projeto). No GitHub Actions, o workflow em `.github/workflows/ci.yml` lê `CLAUDE_API_KEY` de **Secrets** e `CLAUDE_MODEL` de **Variables** (`Settings > Secrets and variables > Actions`).
 
 ## Banco de dados
 
