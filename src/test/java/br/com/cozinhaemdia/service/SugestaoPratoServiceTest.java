@@ -53,11 +53,14 @@ class SugestaoPratoServiceTest {
         despensa = mock(DespensaService.class);
         receitas = mock(ReceitaService.class);
         StaticMessageSource origem = new StaticMessageSource();
-        origem.addMessage("unidade.unidade", Locale.forLanguageTag("pt-BR"), "unidade");
-        origem.addMessage("unidade.unidade.plural", Locale.forLanguageTag("pt-BR"), "unidades");
-        origem.addMessage("unidade.g", Locale.forLanguageTag("pt-BR"), "g");
-        origem.addMessage("unidade.colher", Locale.forLanguageTag("pt-BR"), "colher");
-        origem.addMessage("unidade.colher.plural", Locale.forLanguageTag("pt-BR"), "colheres");
+        Locale ptBr = Locale.forLanguageTag("pt-BR");
+        origem.addMessage("unidade.unidade", ptBr, "unidade");
+        origem.addMessage("unidade.unidade.plural", ptBr, "unidades");
+        origem.addMessage("unidade.g", ptBr, "g");
+        origem.addMessage("unidade.colher", ptBr, "colher");
+        origem.addMessage("unidade.colher.plural", ptBr, "colheres");
+        origem.addMessage("unidade.min", ptBr, "{0} min");
+        origem.addMessage("porcoes.n", ptBr, "{0,choice,1#{0} porção|1<{0} porções}");
         mensagens = new Mensagens(origem);
         mapper = new ObjectMapper();
 
@@ -99,7 +102,7 @@ class SugestaoPratoServiceTest {
                       "porcoes": 2,
                       "ingredientes": [
                         {"nome": "Arroz", "quantidade": 200, "unidade": "gramas"},
-                        {"nome": "Arroz", "quantidade": 50, "unidade": "g"},
+                        {"nome": "Arroz", "quantidade": 0.5, "unidade": "kg"},
                         {"nome": "Ovo", "quantidade": 2, "unidade": "unidades"},
                         {"nome": "Sal", "quantidade": 1, "unidade": "pitada"}
                       ],
@@ -126,8 +129,10 @@ class SugestaoPratoServiceTest {
 
         servidor.verify();
         assertEquals("Arroz Frito com Ovo", prato.nome());
+        assertEquals("15 min", prato.tempoFormatado());
+        assertEquals("2 porções", prato.porcoesFormatado());
         assertEquals(3, prato.ingredientes().size());
-        assertEquals(250.0, prato.ingredientes().get(0).quantidade(), 0.001);
+        assertEquals(700.0, prato.ingredientes().get(0).quantidade(), 0.001);
         assertEquals("g", prato.ingredientes().get(0).unidade());
         assertTrue(prato.ingredientes().get(0).naDespensa());
         assertEquals("unidade", prato.ingredientes().get(2).unidade());

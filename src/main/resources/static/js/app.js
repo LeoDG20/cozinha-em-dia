@@ -534,12 +534,12 @@
     var elOcultos = document.getElementById('sugestao-campos-ocultos');
     var emAndamento = false;
 
-    function adicionarOculto(nome, valor) {
+    function adicionarOculto(alvo, nome, valor) {
       var input = document.createElement('input');
       input.type = 'hidden';
       input.name = nome;
       input.value = valor == null ? '' : String(valor);
-      elOcultos.appendChild(input);
+      alvo.appendChild(input);
     }
 
     function definirCarregando(ativo) {
@@ -554,9 +554,15 @@
       elNome.textContent = prato.nome || '';
       elDesc.textContent = prato.descricao || '';
       elDesc.hidden = !prato.descricao;
-      elMeta.textContent = traduzir('sugestaoMin', prato.tempoPreparoMin) + ' · ' + traduzir('sugestaoPorcoes', prato.porcoes);
+      elMeta.textContent = [prato.tempoFormatado, prato.porcoesFormatado].filter(Boolean).join(' · ');
 
-      elIngredientes.textContent = '';
+      var fragIng = document.createDocumentFragment();
+      var fragOcultos = document.createDocumentFragment();
+      adicionarOculto(fragOcultos, 'nome', prato.nome);
+      adicionarOculto(fragOcultos, 'descricao', prato.descricao || '');
+      adicionarOculto(fragOcultos, 'tempoPreparoMin', prato.tempoPreparoMin);
+      adicionarOculto(fragOcultos, 'porcoes', prato.porcoes);
+
       (prato.ingredientes || []).forEach(function (ing) {
         var li = document.createElement('li');
         var texto = document.createElement('span');
@@ -566,30 +572,27 @@
         selo.textContent = traduzir(ing.naDespensa ? 'sugestaoNaDespensa' : 'sugestaoExtra');
         li.appendChild(texto);
         li.appendChild(selo);
-        elIngredientes.appendChild(li);
+        fragIng.appendChild(li);
+
+        adicionarOculto(fragOcultos, 'ingNome', ing.nome);
+        adicionarOculto(fragOcultos, 'ingQuantidade', ing.quantidade);
+        adicionarOculto(fragOcultos, 'ingUnidade', ing.unidade);
       });
 
-      elEtapas.textContent = '';
+      var fragEtapas = document.createDocumentFragment();
       (prato.etapas || []).forEach(function (passo) {
         var li = document.createElement('li');
         li.textContent = passo;
-        elEtapas.appendChild(li);
+        fragEtapas.appendChild(li);
+        adicionarOculto(fragOcultos, 'etapaTexto', passo);
       });
 
+      elIngredientes.textContent = '';
+      elIngredientes.appendChild(fragIng);
+      elEtapas.textContent = '';
+      elEtapas.appendChild(fragEtapas);
       elOcultos.textContent = '';
-      adicionarOculto('nome', prato.nome);
-      adicionarOculto('descricao', prato.descricao || '');
-      adicionarOculto('tempoPreparoMin', prato.tempoPreparoMin);
-      adicionarOculto('porcoes', prato.porcoes);
-      (prato.ingredientes || []).forEach(function (ing) {
-        adicionarOculto('ingNome', ing.nome);
-        adicionarOculto('ingQuantidade', ing.quantidade);
-        adicionarOculto('ingUnidade', ing.unidade);
-      });
-      (prato.etapas || []).forEach(function (passo) {
-        adicionarOculto('etapaTexto', passo);
-      });
-
+      elOcultos.appendChild(fragOcultos);
       areaResultado.hidden = false;
     }
 
@@ -641,6 +644,11 @@
         campoPref.focus();
       });
     });
+    if (campoPref) {
+      campoPref.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') { e.preventDefault(); solicitarSugestao(false); }
+      });
+    }
     if (btnGerar) btnGerar.addEventListener('click', function () { solicitarSugestao(false); });
     if (btnOutra) btnOutra.addEventListener('click', function () { solicitarSugestao(true); });
     if (location.hash === '#sugerir' && dialogoSugestao.showModal) dialogoSugestao.showModal();

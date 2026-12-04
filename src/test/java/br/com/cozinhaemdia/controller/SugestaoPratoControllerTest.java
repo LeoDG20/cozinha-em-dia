@@ -26,7 +26,6 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Properties;
 import java.util.regex.Pattern;
@@ -128,7 +127,7 @@ class SugestaoPratoControllerTest {
         String dispHtml = Files.readString(Path.of("src/main/resources/templates/disponibilidade.html"), StandardCharsets.UTF_8);
         assertFalse(termoProibido.matcher(despensaHtml).find());
         assertFalse(termoProibido.matcher(dispHtml).find());
-        assertFalse(mensagens.get("sugestao.botao", Locale.getDefault()).isBlank());
+        assertFalse(mensagens.get("sugestao.botao").isBlank());
     }
 
     private static Properties carregar(String caminho) throws IOException {

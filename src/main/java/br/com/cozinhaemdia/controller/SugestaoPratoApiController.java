@@ -14,7 +14,6 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.Map;
 
-/** Endpoint JSON para sugerir um prato inédito a partir da despensa do usuário autenticado. */
 @RestController
 public class SugestaoPratoApiController {
     private final SugestaoPratoService sugestoes;
