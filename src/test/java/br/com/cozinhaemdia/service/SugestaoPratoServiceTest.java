@@ -70,7 +70,7 @@ class SugestaoPratoServiceTest {
         RestClient.Builder builder = RestClient.builder().baseUrl(API_URL);
         servidor = MockRestServiceServer.bindTo(builder).build();
         service = new SugestaoPratoService(despensa, receitas, mensagens, mapper,
-                builder.build(), CHAVE_TESTE, "claude-haiku-4-5-20251001", 600, 0L);
+                builder.build(), CHAVE_TESTE, "claude-haiku-4-5-20251001", 1024, 0L);
 
         Usuario u = new Usuario("Teste", "teste@cozinha.local", "hash");
         ReflectionTestUtils.setField(u, "id", 1L);
@@ -128,7 +128,7 @@ class SugestaoPratoServiceTest {
                 .andExpect(header("x-api-key", CHAVE_TESTE))
                 .andExpect(header("anthropic-version", "2023-06-01"))
                 .andExpect(jsonPath("$.model").value("claude-haiku-4-5-20251001"))
-                .andExpect(jsonPath("$.max_tokens").value(600))
+                .andExpect(jsonPath("$.max_tokens").value(1024))
                 .andExpect(jsonPath("$.tool_choice.name").value("sugerir_prato"))
                 .andExpect(jsonPath("$.messages[0].content", containsString("Omelete Simples")))
                 .andRespond(withSuccess(resposta, MediaType.APPLICATION_JSON));
@@ -275,7 +275,7 @@ class SugestaoPratoServiceTest {
         RestClient.Builder builder = RestClient.builder().baseUrl(API_URL);
         MockRestServiceServer srv = MockRestServiceServer.bindTo(builder).build();
         SugestaoPratoService comCooldown = new SugestaoPratoService(despensa, receitas, mensagens, mapper,
-                builder.build(), CHAVE_TESTE, "claude-haiku-4-5-20251001", 600, 60_000L);
+                builder.build(), CHAVE_TESTE, "claude-haiku-4-5-20251001", 1024, 60_000L);
 
         String resposta = """
                 {
@@ -307,7 +307,7 @@ class SugestaoPratoServiceTest {
     void validaChaveAusenteDespensaVaziaEFalhaHttp() {
         RestClient.Builder builder = RestClient.builder().baseUrl(API_URL);
         SugestaoPratoService semChave = new SugestaoPratoService(despensa, receitas, mensagens, mapper,
-                builder.build(), "   ", "claude-haiku-4-5-20251001", 600, 0L);
+                builder.build(), "   ", "claude-haiku-4-5-20251001", 1024, 0L);
 
         NegocioException erroChave = assertThrows(NegocioException.class, () -> semChave.sugerir(1L, null));
         assertEquals("erro.sugestao.sem-chave", erroChave.getCodigo());

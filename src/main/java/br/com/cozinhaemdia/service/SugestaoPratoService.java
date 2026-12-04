@@ -79,7 +79,7 @@ public class SugestaoPratoService {
                                 @Value("${app.claude.api-key:}") String apiKey,
                                 @Value("${app.claude.url:https://api.anthropic.com/v1/messages}") String apiUrl,
                                 @Value("${app.claude.model:claude-haiku-4-5-20251001}") String modelo,
-                                @Value("${app.claude.max-tokens:600}") int maxTokens,
+                                @Value("${app.claude.max-tokens:1024}") int maxTokens,
                                 @Value("${app.claude.timeout-segundos:25}") int timeoutSegundos) {
         this(despensa, receitas, mensagens, mapper, criarRestClient(apiUrl, timeoutSegundos),
                 apiKey, modelo, maxTokens, COOLDOWN_PADRAO_MS);
@@ -248,8 +248,8 @@ public class SugestaoPratoService {
         raiz.put("max_tokens", maxTokens);
         raiz.put("temperature", pratoAnterior.isEmpty() && !reforcarContraste ? 0.4 : 0.85);
         raiz.put("system", emIngles
-                ? "Chef assistant. Suggest 1 practical dish using pantry items. Never repeat any dish in Forbidden. Use only units: g, kg, ml, l, unidade, dente, colher, colher de chá, xícara. Reply in English via tool."
-                : "Chef prático. Sugira 1 prato usando itens da despensa. Nunca repita pratos em Proibidos. Use só unidades: g, kg, ml, l, unidade, dente, colher, colher de chá, xícara. Responda em português via ferramenta.");
+                ? "Chef assistant. Suggest 1 practical dish using pantry items. Never repeat any dish in Forbidden. Short description, up to 8 ingredients and up to 6 concise steps. Use only units: g, kg, ml, l, unidade, dente, colher, colher de chá, xícara. Reply in English via tool."
+                : "Chef prático. Sugira 1 prato usando itens da despensa. Nunca repita pratos em Proibidos. Descrição curta, até 8 ingredientes e até 6 etapas objetivas. Use só unidades: g, kg, ml, l, unidade, dente, colher, colher de chá, xícara. Responda em português via ferramenta.");
         raiz.set("tools", ferramentasSchema);
         raiz.set("tool_choice", escolhaFerramenta);
         raiz.putArray("messages").addObject()
