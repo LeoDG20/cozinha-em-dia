@@ -9,6 +9,7 @@
       <h1 th:text="#{nav.despensa}">Despensa</h1>
     </div>
     <div class="acoes">
+      <button class="btn btn-primary" type="button" id="btn-abrir-sugestao" data-abrir="#dialogo-sugestao" th:disabled="${#lists.isEmpty(itens)}"><svg class="i"><use href="#i-prato"/></svg><span th:text="#{sugestao.botao}">Sugerir um prato</span></button>
       <a class="btn btn-secondary" th:href="@{/mercado}" th:text="#{mercado.titulo}">Lista de mercado</a>
       <a class="btn btn-secondary" th:href="@{/medidas}" th:text="#{medidas.cabecalho}">Conversor de medidas</a>
     </div>
@@ -67,6 +68,55 @@
     </div>
 
   </div>
+
+  <dialog class="dialogo dialogo-sugestao" id="dialogo-sugestao" th:if="${!#lists.isEmpty(itens)}" aria-labelledby="sugestao-titulo-cab">
+    <div class="dialogo-cab">
+      <div class="dialogo-foto"><svg class="i"><use href="#i-prato"/></svg></div>
+      <div class="dialogo-titulo">
+        <small th:text="#{sugestao.sub}">Prato inédito para a sua despensa</small>
+        <h2 id="sugestao-titulo-cab" th:text="#{sugestao.titulo}">Sugestão de prato</h2>
+      </div>
+      <button class="dialogo-fechar" type="button" data-fechar th:aria-label="#{compartilhar.fechar}">&times;</button>
+    </div>
+    <div class="dialogo-sugestao-corpo">
+      <div class="sugestao-filtros">
+        <label><span th:text="#{sugestao.pref-rotulo}">Preferência (opcional)</span>
+          <input type="text" id="sugestao-preferencia" maxlength="100" th:placeholder="#{sugestao.pref-ph}">
+        </label>
+        <div class="mensagem-rapida">
+          <button type="button" class="chip" data-sugestao-pref th:text="#{sugestao.chip-despensa}">Só com o que tenho</button>
+          <button type="button" class="chip" data-sugestao-pref th:text="#{sugestao.chip-rapido}">Até 20 min</button>
+          <button type="button" class="chip" data-sugestao-pref th:text="#{sugestao.chip-leve}">Refeição leve</button>
+        </div>
+        <div class="sugestao-acoes-topo">
+          <button type="button" class="btn btn-primary" id="btn-gerar-sugestao" th:text="#{sugestao.gerar}">Sugerir prato</button>
+        </div>
+      </div>
+
+      <p class="alerta erro" id="sugestao-erro" hidden></p>
+      <p class="sugestao-carregando muted" id="sugestao-carregando" hidden th:text="#{sugestao.carregando}">Analisando os itens da sua despensa...</p>
+
+      <div id="sugestao-resultado" hidden>
+        <h3 id="sugestao-nome"></h3>
+        <p class="muted" id="sugestao-descricao"></p>
+        <p class="meta" id="sugestao-meta"></p>
+
+        <h4 th:text="#{detalhe.ingredientes}">Ingredientes</h4>
+        <ul class="sugestao-ingredientes" id="sugestao-ingredientes"></ul>
+
+        <h4 th:text="#{sugestao.preparo}">Modo de preparo</h4>
+        <ol class="sugestao-etapas" id="sugestao-etapas"></ol>
+
+        <div class="sugestao-rodape">
+          <button type="button" class="btn btn-secondary" id="btn-outra-sugestao" th:text="#{sugestao.outra}">Sugerir outro prato</button>
+          <form id="form-salvar-sugestao" th:action="@{/despensa/salvar-sugestao}" method="post">
+            <div id="sugestao-campos-ocultos"></div>
+            <button type="submit" class="btn btn-primary" th:text="#{sugestao.salvar}">Salvar nas minhas receitas</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </dialog>
 </main>
 </body>
 </html>

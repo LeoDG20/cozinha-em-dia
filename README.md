@@ -22,6 +22,7 @@ Principais:
 
 Complementares:
 
+- Sugestão de pratos inéditos a partir da despensa, com opção de salvar nas receitas.
 - Lista de mercado com o que falta para as receitas escolhidas.
 - Conversor de medidas caseiras (xícaras, colheres, gramas e mililitros).
 - Amigos, compartilhamento de receitas, comentários e versões adaptadas de uma receita.
@@ -69,6 +70,8 @@ Quando o terminal mostrar `Started CozinhaEmDiaApplication`, abra `http://localh
 - Senha: `demo123`
 
 Também é possível criar uma conta nova na tela de cadastro.
+
+Para habilitar a sugestão de pratos a partir da despensa, defina a variável de ambiente `CLAUDE_API_KEY` (ou adicione `CLAUDE_API_KEY=...` em um arquivo `.env` na raiz do projeto). No GitHub Actions, o workflow em `.github/workflows/ci.yml` lê `CLAUDE_API_KEY` de **Secrets** e `CLAUDE_MODEL` de **Variables** (`Settings > Secrets and variables > Actions`).
 
 ## Banco de dados
 
@@ -121,6 +124,8 @@ Os testes unitários usam JUnit 5 e Mockito e não precisam de banco de dados. E
 | `DisponibilidadeServiceTest` | Classificação das receitas e cálculo do que falta |
 | `ConversorUnidadesTest` | Conversões de massa e volume e uso da densidade dos ingredientes |
 | `UsuarioServiceTest` | Cadastro com e-mail normalizado, senha criptografada e recusa de e-mail repetido |
+| `SugestaoPratoServiceTest` | Sugestão de pratos inéditos, economia via cache/cooldown, conversão de unidades e proteção contra repetição |
+| `SugestaoPratoControllerTest` | Status HTTP de erro, salvamento da sugestão e paridade de traduções PT/EN |
 
 Para rodar:
 

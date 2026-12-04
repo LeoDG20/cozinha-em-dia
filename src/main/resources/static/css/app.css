@@ -641,3 +641,19 @@ section.destaque { gap: 0; align-items: stretch; background: var(--surface); bor
 }
 .edicao-inline { flex-wrap: wrap; }
 .aviso-unidade { flex-basis: 100%; color: var(--warn); font-size: 12.5px; font-weight: 600; }
+
+/* ---------- Sugestão de prato ---------- */
+.dialogo-sugestao { width: min(640px, calc(100vw - 24px)); }
+.dialogo-sugestao-corpo { padding: 18px 20px 22px; display: flex; flex-direction: column; gap: 14px; }
+.sugestao-filtros { display: flex; flex-direction: column; gap: 10px; }
+.sugestao-filtros label { margin: 0; }
+.sugestao-acoes-topo { display: flex; justify-content: flex-start; }
+.sugestao-carregando { margin: 0; font-size: 14px; font-style: italic; }
+#sugestao-resultado h3 { font-size: 21px; margin-bottom: 4px; }
+#sugestao-resultado h4 { font-size: 15px; margin: 14px 0 8px; }
+#sugestao-resultado .meta { margin: 8px 0 0; }
+.sugestao-ingredientes { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 6px; }
+.sugestao-ingredientes li { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); font-size: 14px; }
+.sugestao-etapas { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; font-size: 14.5px; }
+.sugestao-rodape { display: flex; gap: 10px; flex-wrap: wrap; justify-content: flex-end; margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line); }
+.sugestao-rodape form { margin: 0; }
