@@ -15,7 +15,7 @@ Aplicação web para cadastrar receitas, controlar a despensa e saber o que dá 
 
 - Cadastro e login.
 - Receitas com busca, filtros, foto, vídeo, etapas e ajuste de porções.
-- Despensa com conversão de unidades.
+- Despensa com conversão de unidades e sugestão de pratos inéditos.
 - Indicação das receitas disponíveis, parciais e indisponíveis.
 - Lista de mercado e conversor de medidas.
 - Amigos, compartilhamento de receitas, comentários e versões adaptadas.
@@ -47,6 +47,8 @@ Instale o JDK 21 e o PostgreSQL 14 ou superior, crie o banco (abaixo) e execute:
 Endereço: `http://localhost:8081`
 
 Conta de demonstração: `demo@cozinha.local`, senha `demo123`.
+
+Para habilitar a sugestão de pratos a partir da despensa, defina a variável de ambiente `CLAUDE_API_KEY` (ou adicione `CLAUDE_API_KEY=...` em um arquivo `.env` na raiz do projeto).
 
 ## Banco de dados
 

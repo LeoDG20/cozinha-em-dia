@@ -516,4 +516,138 @@
       if (d.open && campo) { campo.focus(); campo.select(); }
     });
   });
+
+  // Sugestão de prato inédito a partir da despensa.
+  var dialogoSugestao = document.getElementById('dialogo-sugestao');
+  if (dialogoSugestao) {
+    var campoPref = document.getElementById('sugestao-preferencia');
+    var btnGerar = document.getElementById('btn-gerar-sugestao');
+    var btnOutra = document.getElementById('btn-outra-sugestao');
+    var avisoErro = document.getElementById('sugestao-erro');
+    var avisoCarregando = document.getElementById('sugestao-carregando');
+    var areaResultado = document.getElementById('sugestao-resultado');
+    var elNome = document.getElementById('sugestao-nome');
+    var elDesc = document.getElementById('sugestao-descricao');
+    var elMeta = document.getElementById('sugestao-meta');
+    var elIngredientes = document.getElementById('sugestao-ingredientes');
+    var elEtapas = document.getElementById('sugestao-etapas');
+    var elOcultos = document.getElementById('sugestao-campos-ocultos');
+    var evitados = [];
+    var emAndamento = false;
+
+    function adicionarOculto(nome, valor) {
+      var input = document.createElement('input');
+      input.type = 'hidden';
+      input.name = nome;
+      input.value = valor == null ? '' : String(valor);
+      elOcultos.appendChild(input);
+    }
+
+    function definirCarregando(ativo) {
+      emAndamento = ativo;
+      btnGerar.disabled = ativo;
+      if (btnOutra) btnOutra.disabled = ativo;
+      avisoCarregando.hidden = !ativo;
+      dialogoSugestao.setAttribute('aria-busy', ativo ? 'true' : 'false');
+    }
+
+    function preencherResultado(prato) {
+      elNome.textContent = prato.nome || '';
+      elDesc.textContent = prato.descricao || '';
+      elDesc.hidden = !prato.descricao;
+      elMeta.textContent = traduzir('sugestaoMin', prato.tempoPreparoMin) + ' · ' + traduzir('sugestaoPorcoes', prato.porcoes);
+
+      elIngredientes.textContent = '';
+      (prato.ingredientes || []).forEach(function (ing) {
+        var li = document.createElement('li');
+        var texto = document.createElement('span');
+        texto.textContent = ing.nome + ' — ' + ing.quantidadeFormatada + ' ' + ing.unidadeExibicao;
+        var selo = document.createElement('span');
+        selo.className = 'situacao ' + (ing.naDespensa ? 'available' : 'partial');
+        selo.textContent = traduzir(ing.naDespensa ? 'sugestaoNaDespensa' : 'sugestaoExtra');
+        li.appendChild(texto);
+        li.appendChild(selo);
+        elIngredientes.appendChild(li);
+      });
+
+      elEtapas.textContent = '';
+      (prato.etapas || []).forEach(function (passo) {
+        var li = document.createElement('li');
+        li.textContent = passo;
+        elEtapas.appendChild(li);
+      });
+
+      elOcultos.textContent = '';
+      adicionarOculto('nome', prato.nome);
+      adicionarOculto('descricao', prato.descricao || '');
+      adicionarOculto('tempoPreparoMin', prato.tempoPreparoMin);
+      adicionarOculto('porcoes', prato.porcoes);
+      (prato.ingredientes || []).forEach(function (ing) {
+        adicionarOculto('ingNome', ing.nome);
+        adicionarOculto('ingQuantidade', ing.quantidade);
+        adicionarOculto('ingUnidade', ing.unidade);
+      });
+      (prato.etapas || []).forEach(function (passo) {
+        adicionarOculto('etapaTexto', passo);
+      });
+
+      areaResultado.hidden = false;
+    }
+
+    function solicitarSugestao(novaOpcao) {
+      if (emAndamento) return;
+      if (novaOpcao && elNome.textContent && evitados.indexOf(elNome.textContent) < 0) {
+        evitados.push(elNome.textContent);
+      } else if (!novaOpcao) {
+        evitados = [];
+      }
+      avisoErro.hidden = true;
+      definirCarregando(true);
+
+      fetch('/api/despensa/sugerir-prato', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: {
+          'Accept': 'application/json',
+          'Content-Type': 'application/json',
+          'X-CSRF-TOKEN': (window.TEXTOS || {}).csrf || ''
+        },
+        body: JSON.stringify({
+          preferencia: campoPref ? campoPref.value.trim() : '',
+          evitar: novaOpcao ? evitados : []
+        })
+      })
+        .then(function (r) {
+          return r.json().catch(function () { return {}; }).then(function (dados) {
+            return { ok: r.ok, dados: dados };
+          });
+        })
+        .then(function (res) {
+          if (!res.ok || !res.dados || !res.dados.nome) {
+            avisoErro.textContent = (res.dados && res.dados.erro) || traduzir('sugestaoErro');
+            avisoErro.hidden = false;
+            return;
+          }
+          preencherResultado(res.dados);
+        })
+        .catch(function () {
+          avisoErro.textContent = traduzir('sugestaoErro');
+          avisoErro.hidden = false;
+        })
+        .finally(function () {
+          definirCarregando(false);
+        });
+    }
+
+    dialogoSugestao.querySelectorAll('[data-sugestao-pref]').forEach(function (chip) {
+      chip.addEventListener('click', function () {
+        if (!campoPref) return;
+        campoPref.value = chip.textContent.trim();
+        campoPref.focus();
+      });
+    });
+    if (btnGerar) btnGerar.addEventListener('click', function () { solicitarSugestao(false); });
+    if (btnOutra) btnOutra.addEventListener('click', function () { solicitarSugestao(true); });
+    if (location.hash === '#sugerir' && dialogoSugestao.showModal) dialogoSugestao.showModal();
+  }
 })();

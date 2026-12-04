@@ -30,6 +30,8 @@
 | `POST` | `/despensa` | Adicionar ou somar um ingrediente (converte unidades compatíveis) |
 | `POST` | `/despensa/editar` | Alterar a quantidade e a unidade de um item |
 | `POST` | `/despensa/remover` | Remover item da despensa |
+| `POST` | `/api/despensa/sugerir-prato` | Sugerir um prato inédito a partir da despensa (JSON). Exige sessão autenticada e cabeçalho `X-CSRF-TOKEN` |
+| `POST` | `/despensa/salvar-sugestao` | Salvar a sugestão exibida na despensa como nova receita do usuário |
 | `GET` | `/o-que-posso-fazer` | Comparar estoque e ingredientes das receitas |
 | `GET` | `/mercado` | Lista de mercado: escolher receitas (`receitas`, `f`) e ver o que falta, somado entre elas |
 | `POST` | `/mercado/comprar` | Somar à despensa os itens marcados como comprados (`item` no formato `quantidade\|unidade\|nome`) |
