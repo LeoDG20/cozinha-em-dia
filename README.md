@@ -69,6 +69,8 @@ Quando o terminal mostrar `Started CozinhaEmDiaApplication`, abra `http://localh
 - E-mail: `demo@cozinha.local`
 - Senha: `demo123`
 
+Para testar o compartilhamento de receitas, há uma segunda conta, já amiga da primeira, com a mesma senha: `fulana@cozinha.local`. Abra-a em uma janela anônima.
+
 Também é possível criar uma conta nova na tela de cadastro.
 
 Para habilitar a sugestão de pratos a partir da despensa, defina a variável de ambiente `CLAUDE_API_KEY` (ou adicione `CLAUDE_API_KEY=...` em um arquivo `.env` na raiz do projeto). No GitHub Actions, o workflow em `.github/workflows/ci.yml` lê `CLAUDE_API_KEY` de **Secrets** e `CLAUDE_MODEL` de **Variables** (`Settings > Secrets and variables > Actions`).

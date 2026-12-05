@@ -12,7 +12,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.*;
 
 /**
- * Dados de demonstração: conta de exemplo, receitas com fotografia e despensa inicial.
+ * Dados de demonstração: conta de exemplo, receitas com fotografia, despensa inicial e uma segunda conta já amiga.
  * A carga é idempotente: receitas já existentes (pelo nome) não são duplicadas e a despensa só é preenchida quando está vazia.
  */
 @Service
@@ -26,12 +26,15 @@ public class CargaDemonstracaoService {
     private final ReceitaIngredienteRepository receitaIngredientes;
     private final DespensaRepository despensa;
     private final PasswordEncoder encoder;
+    private final AmizadeRepository amizades;
 
     @Autowired
     public CargaDemonstracaoService(UsuarioRepository usuarios, IngredienteRepository ingredientes, ReceitaRepository receitas,
-                                    ReceitaIngredienteRepository receitaIngredientes, DespensaRepository despensa, PasswordEncoder encoder) {
+                                    ReceitaIngredienteRepository receitaIngredientes, DespensaRepository despensa, PasswordEncoder encoder,
+                                    AmizadeRepository amizades) {
         this.usuarios = usuarios; this.ingredientes = ingredientes; this.receitas = receitas;
         this.receitaIngredientes = receitaIngredientes; this.despensa = despensa; this.encoder = encoder;
+        this.amizades = amizades;
     }
 
     @Transactional
@@ -50,6 +53,16 @@ public class CargaDemonstracaoService {
             for (Modelo m : catalogo()) if (m.nome().equalsIgnoreCase(r.getNome())) { r.setImagemUrl(foto(m.arquivoFoto())); receitas.save(r); }
         }
         if (despensa.findAllByUsuarioIdOrderByIngredienteNomeAsc(demo.getId()).isEmpty()) preencherDespensa(demo, ingredientes, despensa, mapa);
+        criarContaAmiga(demo);
+    }
+
+    /** A amizade é criada só junto com a conta: se for desfeita depois, não volta na próxima execução. */
+    private void criarContaAmiga(Usuario demo) {
+        if (usuarios.findByEmailIgnoreCase("fulana@cozinha.local").isPresent()) return;
+        Usuario amiga = usuarios.save(new Usuario("Fulana", "fulana@cozinha.local", encoder.encode("demo123")));
+        Amizade amizade = new Amizade(demo, amiga);
+        amizade.setAceita(true);
+        amizades.save(amizade);
     }
 
     private void preencherDespensa(Usuario usuario, IngredienteRepository ingredientes, DespensaRepository despensa, Map<String, Ingrediente> mapa) {
