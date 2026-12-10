@@ -2,6 +2,19 @@
 
 Aplicação web para cadastrar receitas, controlar a despensa e descobrir quais pratos dá para preparar com o que se tem em casa. Trabalho da disciplina Tópicos em Engenharia de Software (UFSCar), desenvolvido em Java 21 com Spring Boot, seguindo o padrão MVC: páginas em Thymeleaf, controladores, classes de domínio e persistência com JPA em um banco PostgreSQL.
 
+## Para a avaliação
+
+| O que | Onde |
+|---|---|
+| Executar o sistema | [Como executar](#como-executar): dois cliques em `CozinhaEmDia.exe` (Windows) ou `./mvnw spring-boot:run` |
+| Acesso com dados de teste | [Acesso](#acesso): conta `demo@cozinha.local`, senha `demo123`, com receitas, despensa e uma amiga já cadastradas |
+| Roteiro de testes manuais | [docs/ROTEIRO_DE_TESTES.md](docs/ROTEIRO_DE_TESTES.md) |
+| Testes automáticos | [Testes](#testes): `./mvnw test` |
+| Modelagem do banco e diagrama | [docs/MODELAGEM.md](docs/MODELAGEM.md) |
+| Rotas HTTP | [docs/ROTAS_HTTP.md](docs/ROTAS_HTTP.md) |
+| Arquitetura MVC | [Arquitetura (MVC)](#arquitetura-mvc) |
+| Idiomas | Português e inglês, com troca pelos botões **PT** e **EN** no topo das páginas |
+
 ## Equipe
 
 | Integrante | Conta no GitHub |
@@ -110,7 +123,7 @@ src/main/java/br/com/cozinhaemdia/
   model/        entidades
 src/test/java/  testes
 database/       scripts SQL de referência
-docs/           modelagem e rotas HTTP
+docs/           modelagem, rotas HTTP e roteiro de testes
 ```
 
 As rotas do sistema estão descritas em [docs/ROTAS_HTTP.md](docs/ROTAS_HTTP.md).
@@ -136,6 +149,8 @@ Para rodar:
 ```
 
 No Linux e no macOS, use `./mvnw test`.
+
+Para conferir o sistema manualmente, funcionalidade por funcionalidade, siga o [roteiro de testes](docs/ROTEIRO_DE_TESTES.md).
 
 ## Créditos das fotografias
 
