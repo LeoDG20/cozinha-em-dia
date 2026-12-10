@@ -64,6 +64,9 @@ public class SugestaoPratoService {
     private final ObjectMapper mapper;
     private final RestClient http;
     private final String apiKey;
+    private final String proxyUrl;
+    private final boolean modoProxy;
+    private final boolean configurado;
     private final String modelo;
     private final int maxTokens;
     private final long cooldownMs;
@@ -78,27 +81,43 @@ public class SugestaoPratoService {
                                 ObjectMapper mapper,
                                 @Value("${app.claude.api-key:}") String apiKey,
                                 @Value("${app.claude.url:https://api.anthropic.com/v1/messages}") String apiUrl,
+                                @Value("${app.claude.proxy-url:}") String proxyUrl,
                                 @Value("${app.claude.model:claude-haiku-4-5-20251001}") String modelo,
                                 @Value("${app.claude.max-tokens:1024}") int maxTokens,
                                 @Value("${app.claude.timeout-segundos:25}") int timeoutSegundos) {
-        this(despensa, receitas, mensagens, mapper, criarRestClient(apiUrl, timeoutSegundos),
-                apiKey, modelo, maxTokens, COOLDOWN_PADRAO_MS);
+        this(despensa, receitas, mensagens, mapper,
+                criarRestClient(escolherUrl(apiKey, apiUrl, proxyUrl), timeoutSegundos),
+                apiKey, proxyUrl, modelo, maxTokens, COOLDOWN_PADRAO_MS);
     }
 
     SugestaoPratoService(DespensaService despensa, ReceitaService receitas, Mensagens mensagens,
                          ObjectMapper mapper, RestClient http, String apiKey, String modelo,
                          int maxTokens, long cooldownMs) {
+        this(despensa, receitas, mensagens, mapper, http, apiKey, "", modelo, maxTokens, cooldownMs);
+    }
+
+    SugestaoPratoService(DespensaService despensa, ReceitaService receitas, Mensagens mensagens,
+                         ObjectMapper mapper, RestClient http, String apiKey, String proxyUrl,
+                         String modelo, int maxTokens, long cooldownMs) {
         this.despensa = despensa;
         this.receitas = receitas;
         this.mensagens = mensagens;
         this.mapper = mapper;
         this.http = http;
         this.apiKey = apiKey == null ? "" : apiKey.trim();
+        this.proxyUrl = proxyUrl == null ? "" : proxyUrl.trim();
+        this.modoProxy = this.apiKey.isBlank();
+        this.configurado = !this.apiKey.isBlank() || !this.proxyUrl.isBlank();
         this.modelo = modelo == null || modelo.isBlank() ? "claude-haiku-4-5-20251001" : modelo.trim();
         this.maxTokens = Math.max(200, maxTokens);
         this.cooldownMs = Math.max(0L, cooldownMs);
         this.ferramentasSchema = criarEsquemaFerramenta(mapper);
         this.escolhaFerramenta = mapper.createObjectNode().put("type", "tool").put("name", FERRAMENTA);
+    }
+
+    private static String escolherUrl(String apiKey, String apiUrl, String proxyUrl) {
+        if (apiKey != null && !apiKey.isBlank()) return apiUrl;
+        return proxyUrl != null && !proxyUrl.isBlank() ? proxyUrl.trim() : apiUrl;
     }
 
     private static RestClient criarRestClient(String apiUrl, int timeoutSegundos) {
@@ -130,7 +149,7 @@ public class SugestaoPratoService {
     }
 
     public SugestaoPrato sugerir(Long usuarioId, Pedido pedido) {
-        if (apiKey.isBlank()) {
+        if (!configurado) {
             throw new NegocioException("erro.sugestao.sem-chave",
                     "O serviço de sugestões ainda não foi configurado.");
         }
@@ -225,11 +244,14 @@ public class SugestaoPratoService {
                 estoque, proibidosPrompt, pratoAnterior, reforcarContraste, preferencia, emIngles);
         String resposta;
         try {
-            resposta = http.post()
+            RestClient.RequestBodySpec requisicao = http.post()
                     .contentType(MediaType.APPLICATION_JSON)
-                    .accept(MediaType.APPLICATION_JSON)
-                    .header("x-api-key", apiKey)
-                    .header("anthropic-version", VERSAO_API)
+                    .accept(MediaType.APPLICATION_JSON);
+            if (!modoProxy) {
+                requisicao.header("x-api-key", apiKey)
+                        .header("anthropic-version", VERSAO_API);
+            }
+            resposta = requisicao
                     .body(corpo)
                     .retrieve()
                     .body(String.class);

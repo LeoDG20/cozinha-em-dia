@@ -32,6 +32,7 @@ import static org.mockito.Mockito.when;
 import static org.springframework.test.web.client.ExpectedCount.once;
 import static org.springframework.test.web.client.ExpectedCount.times;
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.header;
+import static org.springframework.test.web.client.match.MockRestRequestMatchers.headerDoesNotExist;
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.jsonPath;
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.method;
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.requestTo;
@@ -383,5 +384,74 @@ class SugestaoPratoServiceTest {
 
         servidor.verify();
         assertEquals("Risoto Simples de Legumes", outro.nome());
+    }
+
+    @Test
+    void usaModoProxySemEnviarChaveQuandoApiKeyEstaVazia() {
+        String proxyUrl = "https://cozinha-em-dia-proxy.cozinha-em-dia-mj.workers.dev";
+        RestClient.Builder builder = RestClient.builder().baseUrl(proxyUrl);
+        MockRestServiceServer srv = MockRestServiceServer.bindTo(builder).build();
+        SugestaoPratoService viaProxy = new SugestaoPratoService(despensa, receitas, mensagens, mapper,
+                builder.build(), "", proxyUrl, "claude-haiku-4-5-20251001", 1024, 0L);
+
+        String resposta = """
+                {
+                  "content": [{
+                    "type": "tool_use",
+                    "name": "sugerir_prato",
+                    "input": {
+                      "nome": "Arroz de Forno Rápido",
+                      "descricao": "Simples via proxy.",
+                      "tempoPreparoMin": 20,
+                      "porcoes": 2,
+                      "ingredientes": [{"nome": "Arroz", "quantidade": 200, "unidade": "g"}],
+                      "etapas": ["Asse por 15 minutos."]
+                    }
+                  }]
+                }
+                """;
+        srv.expect(once(), requestTo(proxyUrl))
+                .andExpect(method(HttpMethod.POST))
+                .andExpect(headerDoesNotExist("x-api-key"))
+                .andRespond(withSuccess(resposta, MediaType.APPLICATION_JSON));
+
+        SugestaoPratoService.SugestaoPrato prato = viaProxy.sugerir(1L, null);
+
+        srv.verify();
+        assertEquals("Arroz de Forno Rápido", prato.nome());
+    }
+
+    @Test
+    void priorizaChavePropriaQuandoChaveEProxyEstaoDefinidos() {
+        String proxyUrl = "https://cozinha-em-dia-proxy.cozinha-em-dia-mj.workers.dev";
+        RestClient.Builder builder = RestClient.builder().baseUrl(API_URL);
+        MockRestServiceServer srv = MockRestServiceServer.bindTo(builder).build();
+        SugestaoPratoService direto = new SugestaoPratoService(despensa, receitas, mensagens, mapper,
+                builder.build(), CHAVE_TESTE, proxyUrl, "claude-haiku-4-5-20251001", 1024, 0L);
+
+        String resposta = """
+                {
+                  "content": [{
+                    "type": "tool_use",
+                    "name": "sugerir_prato",
+                    "input": {
+                      "nome": "Omelete Especial",
+                      "descricao": "Via chave própria.",
+                      "tempoPreparoMin": 10,
+                      "porcoes": 1,
+                      "ingredientes": [{"nome": "Ovo", "quantidade": 2, "unidade": "unidade"}],
+                      "etapas": ["Frite em fogo baixo."]
+                    }
+                  }]
+                }
+                """;
+        srv.expect(once(), requestTo(API_URL))
+                .andExpect(header("x-api-key", CHAVE_TESTE))
+                .andRespond(withSuccess(resposta, MediaType.APPLICATION_JSON));
+
+        SugestaoPratoService.SugestaoPrato prato = direto.sugerir(1L, null);
+
+        srv.verify();
+        assertEquals("Omelete Especial", prato.nome());
     }
 }
