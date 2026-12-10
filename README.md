@@ -73,7 +73,7 @@ Para testar o compartilhamento de receitas, há uma segunda conta, já amiga da 
 
 Também é possível criar uma conta nova na tela de cadastro.
 
-Para habilitar a sugestão de pratos a partir da despensa, defina a variável de ambiente `CLAUDE_API_KEY` (ou adicione `CLAUDE_API_KEY=...` em um arquivo `.env` na raiz do projeto). No GitHub Actions, o workflow em `.github/workflows/ci.yml` lê `CLAUDE_API_KEY` de **Secrets** e `CLAUDE_MODEL` de **Variables** (`Settings > Secrets and variables > Actions`).
+A sugestão de pratos a partir da despensa funciona automaticamente após o clone por meio do proxy configurado em `application.properties` (cujo código está em `proxy/cloudflare-worker/`). Caso queira usar uma chave própria diretamente, copie `.env.example` para `.env` e preencha `CLAUDE_API_KEY` (ou defina a variável de ambiente). No GitHub Actions, o workflow em `.github/workflows/ci.yml` lê `CLAUDE_API_KEY` de **Secrets** e `CLAUDE_MODEL` de **Variables** (`Settings > Secrets and variables > Actions`).
 
 ## Banco de dados
 
